@@ -7,7 +7,10 @@
 
 ```smalltalk
 Metacello new
-   baseline: 'IngSoft2';
-   githubUser: 'uca-argentina' project: '2025-refactoreros' commitish: 'master' path: 'repository';
-   load: 'development'.
+    baseline: 'IngSoft2';
+    githubUser: 'FacuAlonso'
+        project: '2025-refactoreros-alonso'
+        commitish: 'master'
+        path: 'repository';
+    load: 'development'.
 ```
