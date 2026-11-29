@@ -4,36 +4,25 @@ An instant card that removes an active permanent card from the game
 Class {
 	#name : 'CancellationCard',
 	#superclass : 'Object',
-	#instVars : [
-		'owner',
-		'target'
-	],
-	#category : 'IngSoft2-Model-Card-NonPermanent',
+	#category : 'IngSoft2-Model-Card-Instantaneous',
 	#package : 'IngSoft2-Model',
-	#tag : 'Card-NonPermanent'
+	#tag : 'Card-Instantaneous'
 }
 
 { #category : 'instance creation' }
 CancellationCard class >> ownedBy: aShip targetedTo: aTargetShip [
 
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip 
+	^ self new 
 ]
 
 { #category : 'instance creation' }
 CancellationCard class >> withoutOwner [
 
-	^ self new initializeOwnedBy: NullShip new targetedTo: NullShip new 
+	^ self new 
 ]
 
 { #category : 'checking' }
 CancellationCard >> checkIfPresent [
-]
-
-{ #category : 'initialization' }
-CancellationCard >> initializeOwnedBy: aShip targetedTo: anotherShip [
-
-	owner := aShip.
-	target := anotherShip 
 ]
 
 { #category : 'testing' }

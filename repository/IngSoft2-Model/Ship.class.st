@@ -44,10 +44,27 @@ Ship >> cardsInHand [
 	^ cardsInHand collect: [ :card | card name ]
 ]
 
+{ #category : 'validating' }
+Ship >> checkIf: aShip canNowUse: card [
+
+	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
+		Error signal:
+			'The ship is trying to use a permanent card out of its turn' ]
+]
+
 { #category : 'actions' }
 Ship >> drawCard: aCard [
 		
 	cardsInHand add: aCard
+]
+
+{ #category : 'finding/searching' }
+Ship >> findCardInHandNamed: aCardName [
+
+	^ cardsInHand detect: [ :aCard |
+		aCard name = aCardName ]
+	
+		ifNone: [ Error signal: 'The ship does not have this card' ]
 ]
 
 { #category : 'actions' }
@@ -137,13 +154,8 @@ Ship >> shields [
 Ship >> throw: aCardName whenTurnOf: aShip [
 
 	| card |
-	(cardsInHand anySatisfy: [ :aCard | aCard name = aCardName ])
-		ifFalse: [ Error signal: 'The ship does not have this card' ].
-	card := cardsInHand detect: [ :aCard | aCard name = aCardName ].
-
-	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
-		Error signal:
-			'The ship is trying to use a permanent card out of its turn' ].
+	card := self findCardInHandNamed: aCardName.
+	self checkIf: aShip canNowUse: card.
 
 	cardsInHand remove: card.
 
@@ -154,13 +166,8 @@ Ship >> throw: aCardName whenTurnOf: aShip [
 Ship >> throw: aCardName whenTurnOf: aShip to: aTargetShip [
 
 	| card |
-	(cardsInHand anySatisfy: [ :aCard | aCard name = aCardName ])
-		ifFalse: [ Error signal: 'The ship does not have this card' ].
-	card := cardsInHand detect: [ :aCard | aCard name = aCardName ].
-
-	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
-		Error signal:
-			'The ship is trying to use a permanent card out of its turn' ].
+	card := self findCardInHandNamed: aCardName.
+	self checkIf: aShip canNowUse: card.
 
 	cardsInHand remove: card.
 

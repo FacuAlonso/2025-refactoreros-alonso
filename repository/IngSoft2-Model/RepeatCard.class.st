@@ -4,36 +4,25 @@ An instant card that reapplies the last effect used in the game to a selected sh
 Class {
 	#name : 'RepeatCard',
 	#superclass : 'Object',
-	#instVars : [
-		'owner',
-		'target'
-	],
-	#category : 'IngSoft2-Model-Card-NonPermanent',
+	#category : 'IngSoft2-Model-Card-Instantaneous',
 	#package : 'IngSoft2-Model',
-	#tag : 'Card-NonPermanent'
+	#tag : 'Card-Instantaneous'
 }
 
 { #category : 'instance creation' }
 RepeatCard class >> ownedBy: aShip targetedTo: aTargetShip [
 
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip
+	^ self new 
 ]
 
 { #category : 'instance creation' }
 RepeatCard class >> withoutOwner [
 
-	^ self new initializeOwnedBy: NullShip new targetedTo: NullShip new
+	^ self new 
 ]
 
 { #category : 'checking' }
 RepeatCard >> checkIfPresent [
-]
-
-{ #category : 'initialization' }
-RepeatCard >> initializeOwnedBy: aShip targetedTo: anotherShip [
-	owner := aShip.
-	target := anotherShip.
-	
 ]
 
 { #category : 'testing' }

@@ -5,37 +5,35 @@ Class {
 	#name : 'RedoCard',
 	#superclass : 'Object',
 	#instVars : [
-		'owner',
-		'target'
+		'owner'
 	],
-	#category : 'IngSoft2-Model-Card-NonPermanent',
+	#category : 'IngSoft2-Model-Card-Instantaneous',
 	#package : 'IngSoft2-Model',
-	#tag : 'Card-NonPermanent'
+	#tag : 'Card-Instantaneous'
 }
 
 { #category : 'instance creation' }
 RedoCard class >> ownedBy: aShip [
 
-	^ self new initializeOwnedBy: aShip targetedTo: NullShip new 
+	^ self new initializeOwnedBy: aShip
 ]
 
 { #category : 'instance creation' }
 RedoCard class >> ownedBy: aShip targetedTo: aTargetShip [
 
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip 
+	^ self new initializeOwnedBy: aShip
 ]
 
 { #category : 'instance creation' }
 RedoCard class >> withoutOwner [
 
-	^ self new initializeOwnedBy: NullShip new targetedTo: NullShip new 
+	^ self new initializeOwnedBy: NullShip new
 ]
 
 { #category : 'initialization' }
-RedoCard >> initializeOwnedBy: aShip targetedTo: anotherShip [
-
-	owner := aShip.
-	target := anotherShip 
+RedoCard >> initializeOwnedBy: aShip [
+	
+	owner := aShip
 ]
 
 { #category : 'testing' }

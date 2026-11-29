@@ -26,25 +26,18 @@ ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList [
 ShipManager >> battle: aShipWithMercenaries with: anotherShipWithMercenaries on: aBoard [
 
 	| rollA rollB loserShip |
-	rollA := 0.
-	aShipWithMercenaries do: [ :aShip |
-		rollA := rollA + (aBoard rollDiceFor: aShip with: activeCards) ].
-	rollB := 0.
-	anotherShipWithMercenaries do: [ :aShip |
-		rollB := rollB + (aBoard rollDiceFor: aShip with: activeCards) ].
+	rollA := self rollDiceForGroup: aShipWithMercenaries on: aBoard.
+	rollB := self rollDiceForGroup: anotherShipWithMercenaries on: aBoard.
 
 	[ rollA = rollB ] whileTrue: [
-		rollA := 0.
-		aShipWithMercenaries do: [ :aShip |
-			rollA := rollA + (aBoard rollDiceFor: aShip with: activeCards) ].
-		rollB := 0.
-		anotherShipWithMercenaries do: [ :aShip |
-			rollB := rollB + (aBoard rollDiceFor: aShip with: activeCards) ] ].
-
-
-	loserShip := aShipWithMercenaries at: 1.
-	rollA > rollB ifTrue: [
-		loserShip := anotherShipWithMercenaries at: 1 ].
+		rollA := self rollDiceForGroup: aShipWithMercenaries on: aBoard.
+		rollB := self
+			         rollDiceForGroup: anotherShipWithMercenaries
+			         on: aBoard ].
+		
+	loserShip := rollA > rollB
+		             ifTrue: [ anotherShipWithMercenaries first ]
+		             ifFalse: [ aShipWithMercenaries first ].
 
 	^ loserShip
 ]
@@ -127,4 +120,17 @@ ShipManager >> landShip: aShip atSquare: nextSquare on: aBoard [
 ShipManager >> moveShip: aShip to: diceResult [
 
 	aShip moveForwardBy: diceResult
+]
+
+{ #category : 'actions' }
+ShipManager >> rollDiceForGroup: aShipGroup on: aBoard [
+
+	| total |
+	total := 0.
+	
+	aShipGroup do: [ :aShip |
+		total := total + (aBoard rollDiceFor: aShip with: activeCards )].
+	
+	^ total 
+		
 ]
