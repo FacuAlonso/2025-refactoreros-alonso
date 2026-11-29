@@ -242,9 +242,9 @@ Game >> rankingOf: aShipName [
 { #category : 'actions' }
 Game >> searchShipByName: queriedShipName [
 
-	^ ((ships select: [ :aShip | aShip playerName = queriedShipName ])
-		   ifEmpty: [
-		   Error signal: 'No ship by that name exists in the game' ]) at: 1
+	^ ships detect: [ :aShip | aShip playerName = queriedShipName ]
+		   ifNone: [
+		   Error signal: 'No ship by that name exists in the game' ]
 ]
 
 { #category : 'accessing' }
