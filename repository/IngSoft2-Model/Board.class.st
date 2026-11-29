@@ -84,8 +84,7 @@ Board >> rollDice [
 Board >> rollDiceFor: aShip with: activeCards [
 
 	| extraPointsForThrow diceResult |
-	diceResult := (dice collect: [ :die | die roll ]) sum.
-
+	diceResult := self rollDice .
 
 	extraPointsForThrow := 0.
 	activeCards do: [ :aCard |
