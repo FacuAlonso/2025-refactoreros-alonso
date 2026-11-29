@@ -1,5 +1,5 @@
 "
-A die of N > 3 faces. It returns a random result between 1 and N. 
+A die with a positive integer number of faces. Returns a random result between 1 and that number.
 "
 Class {
 	#name : 'Die',

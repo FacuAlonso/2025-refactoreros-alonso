@@ -1,5 +1,5 @@
 "
-A square that resets all ships positions (a dictionary: 'shipName' -> position) to ""1"" (positions from current lap, since this object doesn't receive lap information)
+A square that moves the ship back 4 squares and checks for battles.
 "
 Class {
 	#name : 'BlackHoleSquare',
