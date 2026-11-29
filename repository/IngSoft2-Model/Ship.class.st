@@ -45,7 +45,7 @@ Ship >> cardsInHand [
 ]
 
 { #category : 'validating' }
-Ship >> checkCanPlay: aShip whenTurnOf: card [
+Ship >> checkCanPlay: card whenTurnOf: aShip [
 
 	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
 		Error signal:
@@ -153,23 +153,23 @@ Ship >> shields [
 { #category : 'actions' }
 Ship >> throw: aCardName whenTurnOf: aShip [
 
-	| card |
-	card := self findCardInHandNamed: aCardName.
-	self checkCanPlay: aShip whenTurnOf: card.
+	| aCard |
+	aCard := self findCardInHandNamed: aCardName.
+	self checkCanPlay: aCard whenTurnOf: aShip .
 
-	cardsInHand remove: card.
+	cardsInHand remove: aCard.
 
-	^ card class ownedBy: self
+	^ aCard class ownedBy: self
 ]
 
 { #category : 'actions' }
 Ship >> throw: aCardName whenTurnOf: aShip to: aTargetShip [
 
-	| card |
-	card := self findCardInHandNamed: aCardName.
-	self checkCanPlay: aShip whenTurnOf: card.
+	| aCard |
+	aCard := self findCardInHandNamed: aCardName.
+	self checkCanPlay: aCard whenTurnOf: aShip.
 
-	cardsInHand remove: card.
+	cardsInHand remove: aCard.
 
-	^ card class ownedBy: self targetedTo: aTargetShip
+	^ aCard class ownedBy: self targetedTo: aTargetShip
 ]
