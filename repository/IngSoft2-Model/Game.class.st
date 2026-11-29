@@ -109,14 +109,14 @@ Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom
 Game >> applyCancellationTo: aTarget [
 
 	| cardToBeCancelled |
-	(activeCards anySatisfy: [ :aCard |
-		 aCard name = aTarget cardName and:
-			 aCard ownerName = aTarget shipName ]) ifFalse: [
-		Error signal: 'Targeted Card is not within active permanent cards' ].
+	
+	cardToBeCancelled := activeCards
+		detect: [ :aCard |
+			aCard name = aTarget cardName and:
+			[ aCard ownerName = aTarget shipName ] ]
+		ifNone: [
+			Error signal: 'Targeted Card is not within active permanent cards' ].
 
-	cardToBeCancelled := activeCards detect: [ :aCard |
-		                     aCard name = aTarget cardName and:
-			                     aCard ownerName = aTarget shipName ].
 	activeCards remove: cardToBeCancelled
 ]
 
