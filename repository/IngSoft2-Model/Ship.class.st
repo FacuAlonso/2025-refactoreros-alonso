@@ -45,7 +45,7 @@ Ship >> cardsInHand [
 ]
 
 { #category : 'validating' }
-Ship >> checkIf: aShip canNowUse: card [
+Ship >> checkCanPlay: aShip whenTurnOf: card [
 
 	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
 		Error signal:
@@ -155,7 +155,7 @@ Ship >> throw: aCardName whenTurnOf: aShip [
 
 	| card |
 	card := self findCardInHandNamed: aCardName.
-	self checkIf: aShip canNowUse: card.
+	self checkCanPlay: aShip whenTurnOf: card.
 
 	cardsInHand remove: card.
 
@@ -167,7 +167,7 @@ Ship >> throw: aCardName whenTurnOf: aShip to: aTargetShip [
 
 	| card |
 	card := self findCardInHandNamed: aCardName.
-	self checkIf: aShip canNowUse: card.
+	self checkCanPlay: aShip whenTurnOf: card.
 
 	cardsInHand remove: card.
 
