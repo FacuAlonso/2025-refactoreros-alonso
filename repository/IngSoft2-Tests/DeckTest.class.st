@@ -305,7 +305,7 @@ DeckTest >> testD20WhenACardIsDrawnFromADeckAfterAllRecycledCardsHaveBeenDrawnTh
 			         SpeedCard new.
 			         AccelerationCard new }.
 
-	2 timesRepeat: { (aDeck discard: aDeck draw) }.
+	2 timesRepeat: [ aDeck discard: aDeck draw ].
 
 	aDeck draw.
 	aDeck draw.
@@ -342,4 +342,72 @@ DeckTest >> testD22WhenADeckIsCreatedWithOnlyOneCardTypeHavingProbabilityOfOneTh
 
 	self assert:
 		(drawnCards allSatisfy: [ :aCard | aCard class = AccelerationCard ])
+]
+
+{ #category : 'tests' }
+DeckTest >> testD23WhenADeckIsCreatedWithTotalOccurrenceProbabilityGreaterThanOneThenFails [
+
+	| probabilities |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: 0.8.
+	probabilities at: AccelerationCard put: 0.4.
+
+	self
+		should: [ Deck withCardCount: 10 andProbabilities: probabilities ]
+		raise: Error
+		withMessageText: 'Total card probability cannot exceed 1'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD24WhenADeckIsCreatedWithTotalOccurrenceProbabilityLessThanOneThenFails [
+
+	| probabilities |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: 0.3.
+	probabilities at: AccelerationCard put: 0.4.
+
+	self
+		should: [ Deck withCardCount: 10 andProbabilities: probabilities ]
+		raise: Error
+		withMessageText: 'Total card probability cannot be less than one'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD25WhenADeckIsCreatedWithANegativeOccurrenceProbabilityThenFails [
+
+	| probabilities |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: -0.2.
+	probabilities at: AccelerationCard put: 1.2.
+
+	self
+		should: [ Deck withCardCount: 10 andProbabilities: probabilities ]
+		raise: Error
+		withMessageText: 'Card probabilities cannot be negative'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD26WhenADeckIsCreatedWithANegativeCardCountThenFails [
+
+	| probabilities |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: 1.
+
+	self
+		should: [ Deck withCardCount: -1 andProbabilities: probabilities ]
+		raise: Error
+		withMessageText: 'Card count cannot be negative'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD27WhenADeckIsCreatedWithANonIntegerCardCountThenFails [
+
+	| probabilities |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: 1.
+
+	self
+		should: [ Deck withCardCount: 2.5 andProbabilities: probabilities ]
+		raise: Error
+		withMessageText: 'Card count must be an integer'
 ]

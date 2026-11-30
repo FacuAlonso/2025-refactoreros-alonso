@@ -24,13 +24,42 @@ Deck class >> cardFrom: probabilities using: random [
 		accumulatedProbability := accumulatedProbability + probability.
 		randomNumber < accumulatedProbability ifTrue: [ ^ cardClass new ] ].
 
-	Error signal: 'Total accumulated probability of card generation must be 1'
+	Error signal: 'Total card probability cannot exceed 1 '
+]
+
+{ #category : 'validation' }
+Deck class >> checkValidCardCount: aCardCount [
+
+	aCardCount isInteger ifFalse: [
+		Error signal: 'Card count must be an integer' ].
+
+	aCardCount < 0 ifTrue: [
+		Error signal: 'Card count cannot be negative' ]
+]
+
+{ #category : 'validation' }
+Deck class >> checkValidProbabilities: probabilities [
+
+	| totalProbability |
+	totalProbability := probabilities values sum.
+
+	(probabilities values anySatisfy: [ :probability | probability < 0 ])
+		ifTrue: [ Error signal: 'Card probabilities cannot be negative' ].
+
+	totalProbability > 1 ifTrue: [
+		Error signal: 'Total card probability cannot exceed 1' ].
+
+	totalProbability < 1 ifTrue: [
+		Error signal: 'Total card probability cannot be less than one' ]
 ]
 
 { #category : 'instance creation' }
 Deck class >> withCardCount: aCardCount andProbabilities: probabilities [
 
 	| generatedCards random |
+	self checkValidCardCount: aCardCount.
+	self checkValidProbabilities: probabilities.
+
 	generatedCards := OrderedCollection new.
 	random := Random new.
 
@@ -64,11 +93,6 @@ Deck >> addCards: aCollectionOfCards [
 
 	self checkValidCards: aCollectionOfCards.
 	cards addAll: aCollectionOfCards
-]
-
-{ #category : 'actions' }
-Deck >> cardFrom: probabilities using: random [ 
-	^ self class cardFrom: probabilities using: random 
 ]
 
 { #category : 'validation' }
