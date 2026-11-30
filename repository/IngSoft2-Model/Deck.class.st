@@ -127,7 +127,8 @@ Deck >> checkCardIsNotInDeck: aCard [
 Deck >> checkValidCard: aCard [
 
 	(aCard isKindOf: Card) ifFalse: [
-		Error signal: 'Deck can only contain cards' ]
+		Error signal: 'Deck can only contain cards' ].
+	aCard checkCanBeInDeck
 ]
 
 { #category : 'validation' }

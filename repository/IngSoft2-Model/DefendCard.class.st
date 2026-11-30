@@ -1,3 +1,6 @@
+"
+An instant card that adds one shield and increases the maximum shields of a selected ship by one.
+"
 Class {
 	#name : 'DefendCard',
 	#superclass : 'Card',
