@@ -70,6 +70,15 @@ ShipManager >> checkIfShouldFight: aShip with: anotherShip [
 		  (anotherShipWithMercenaries includes: aShip) not
 ]
 
+{ #category : 'actions' }
+ShipManager >> consumeTurnSkip: aShip [
+
+	| currentTurnSkips |
+	currentTurnSkips := shipTurnSkips at: aShip.
+	currentTurnSkips = 1 ifTrue: [ aShip rechargeShields ].
+	shipTurnSkips at: aShip put: currentTurnSkips - 1
+]
+
 { #category : 'accessing' }
 ShipManager >> getMercenariesOf: aShip [
 
@@ -82,19 +91,10 @@ ShipManager >> getMercenariesOf: aShip [
 	^ shipWithMercenaries
 ]
 
-{ #category : 'testing' }
+{ #category : 'checking' }
 ShipManager >> hasTurnSkips: aShip [
 
-	| currentTurnSkips |
-	currentTurnSkips := shipTurnSkips at: aShip.
-
-	currentTurnSkips = 1 ifTrue: [ aShip rechargeShields ].
-
-	currentTurnSkips > 0 ifTrue: [
-		shipTurnSkips at: aShip put: currentTurnSkips - 1.
-		^ true ].
-
-	^ false
+	^ (shipTurnSkips at: aShip) > 0
 ]
 
 { #category : 'initialization' }

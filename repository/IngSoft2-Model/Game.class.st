@@ -162,8 +162,9 @@ Game >> checkForActiveGame [
 { #category : 'actions' }
 Game >> checkIfAllowedToPlay: aShip [
 
-	(shipManager hasTurnSkips: aShip) ifTrue: [
-		Error signal: aShip playerName , ' must skip this turn' ]
+	(shipManager hasTurnSkips: aShip) ifFalse: [ ^ self ].
+	shipManager consumeTurnSkip: aShip.
+	Error signal: aShip playerName , ' must skip this turn'
 ]
 
 { #category : 'initialization' }
