@@ -3,7 +3,7 @@ A permanent card that allows the ship to hire a mercenary ship as an ally
 "
 Class {
 	#name : 'MercenaryCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner',
 		'target'

@@ -3,7 +3,7 @@ A permanent card that increases the total die roll of a selected ship by 1 (affe
 "
 Class {
 	#name : 'SpeedCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner',
 		'target'

@@ -16,11 +16,12 @@ Class {
 }
 
 { #category : 'initialization' }
-ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList [
+ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList drawingFrom: aDeck [
 
 	^ self new
 		  initializeWithShips: aShipList
 		  andActiveCards: aActiveCardsList
+		  drawingFrom: aDeck
 ]
 
 { #category : 'actions' }
@@ -83,7 +84,7 @@ ShipManager >> consumeTurnSkip: aShip [
 { #category : 'actions' }
 ShipManager >> drawCardFor: aShip [
 
-	aShip drawCard: deck draw
+	deck canDraw ifTrue: [ aShip drawCard: deck draw ]
 ]
 
 { #category : 'accessing' }
@@ -105,9 +106,10 @@ ShipManager >> hasTurnSkips: aShip [
 ]
 
 { #category : 'initialization' }
-ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards [
+ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards drawingFrom: aDeck [
 
 	gameShips := aSetOfShips copy.
+	deck := aDeck.
 	activeCards := aListOfActiveCards.
 	shipTurnSkips := Dictionary new.
 	gameShips do: [ :aShip | shipTurnSkips at: aShip put: 0 ]
@@ -140,10 +142,4 @@ ShipManager >> rollDiceForGroup: aShipGroup on: aBoard [
 	
 	^ total 
 		
-]
-
-{ #category : 'actions' }
-ShipManager >> useDeck: aDeck [
-
-	deck := aDeck
 ]

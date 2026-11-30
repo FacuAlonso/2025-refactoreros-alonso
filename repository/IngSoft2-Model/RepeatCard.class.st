@@ -3,7 +3,7 @@ An instant card that reapplies the last effect used in the game to a selected sh
 "
 Class {
 	#name : 'RepeatCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#category : 'IngSoft2-Model-Card-Instantaneous',
 	#package : 'IngSoft2-Model',
 	#tag : 'Card-Instantaneous'
@@ -23,6 +23,10 @@ RepeatCard class >> withoutOwner [
 
 { #category : 'checking' }
 RepeatCard >> checkIfPresent [
+]
+
+{ #category : 'initialization' }
+RepeatCard >> initializeOwnedBy: aShip targetedTo: aTargetShip [
 ]
 
 { #category : 'testing' }

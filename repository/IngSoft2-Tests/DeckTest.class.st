@@ -48,7 +48,7 @@ DeckTest >> testD03WhenACardIsAddedToAnEmptyDeckAndItCanBeDrawnThenValid [
 
 	aDeck addCard: aCard.
 
-	self assert: aDeck draw identicalTo: aCard.
+	self assert: aDeck draw identicalTo: aCard
 ]
 
 { #category : 'tests' }
@@ -66,7 +66,7 @@ DeckTest >> testD04WhenCardsAreAddedToADeckAndTheyAreDrawnAfterTheExistingCardsT
 
 	self assert: aDeck draw identicalTo: firstCard.
 	self assert: aDeck draw identicalTo: secondCard.
-	self assert: aDeck draw identicalTo: thirdCard.
+	self assert: aDeck draw identicalTo: thirdCard
 ]
 
 { #category : 'tests' }
@@ -105,7 +105,7 @@ DeckTest >> testD07WhenAnInvalidCardIsAddedToADeckThenFails [
 	self
 		should: [ aDeck addCard: 42 ]
 		raise: Error
-		withMessageText: 'Deck can only contain cards'.
+		withMessageText: 'Deck can only contain cards'
 ]
 
 { #category : 'tests' }
@@ -121,7 +121,7 @@ DeckTest >> testD08WhenACollectionWithAnInvalidCardIsAddedToADeckThenFails [
 					AccelerationCard new.
 					42 } ]
 		raise: Error
-		withMessageText: 'Deck can only contain cards'.
+		withMessageText: 'Deck can only contain cards'
 ]
 
 { #category : 'tests' }
@@ -134,7 +134,7 @@ DeckTest >> testD09WhenCardsAreAddedToADeckWithoutACollectionThenFails [
 	self
 		should: [ aDeck addCards: nil ]
 		raise: Error
-		withMessageText: 'Cards must be provided as a collection'.
+		withMessageText: 'Cards must be provided as a collection'
 ]
 
 { #category : 'tests' }
@@ -159,7 +159,7 @@ DeckTest >> testD11WhenTheCollectionUsedToCreateADeckChangesAndTheDeckIsUnchange
 
 	initialCards add: AccelerationCard new.
 
-	self assert: aDeck draw identicalTo: aCard.
+	self assert: aDeck draw identicalTo: aCard
 ]
 
 { #category : 'tests' }
@@ -172,7 +172,7 @@ DeckTest >> testD12WhenADrawnCardIsDiscardedIntoADeckAndTheSameCardCanBeDrawnAga
 
 	aDeck discard: drawnCard.
 
-	self assert: aDeck draw identicalTo: aCard.
+	self assert: aDeck draw identicalTo: aCard
 ]
 
 { #category : 'tests' }
@@ -192,7 +192,7 @@ DeckTest >> testD13WhenACardIsDiscardedIntoADeckAndAvailableCardsAreDrawnBeforeR
 
 	self assert: aDeck draw identicalTo: secondCard.
 	self assert: aDeck draw identicalTo: thirdCard.
-	self assert: aDeck draw identicalTo: firstCard.
+	self assert: aDeck draw identicalTo: firstCard
 ]
 
 { #category : 'tests' }
@@ -216,7 +216,7 @@ DeckTest >> testD14WhenADeckRecyclesItsDiscardedCardsAndTheyRemainTheSameCardsTh
 	self assert:
 		(recycledCards anySatisfy: [ :aCard | aCard == firstCard ]).
 	self assert:
-		(recycledCards anySatisfy: [ :aCard | aCard == secondCard ]).
+		(recycledCards anySatisfy: [ :aCard | aCard == secondCard ])
 ]
 
 { #category : 'tests' }
@@ -241,7 +241,7 @@ DeckTest >> testD16WhenAnInvalidCardIsDiscardedIntoADeckThenFails [
 	self
 		should: [ aDeck discard: 42 ]
 		raise: Error
-		withMessageText: 'Deck can only contain cards'.
+		withMessageText: 'Deck can only contain cards'
 ]
 
 { #category : 'tests' }
@@ -254,7 +254,7 @@ DeckTest >> testD17WhenACardStillAvailableInADeckIsDiscardedThenFails [
 	self
 		should: [ aDeck discard: aCard ]
 		raise: Error
-		withMessageText: 'The card is already in the deck'.
+		withMessageText: 'The card is already in the deck'
 ]
 
 { #category : 'tests' }
@@ -269,7 +269,7 @@ DeckTest >> testD18WhenTheSameCardIsDiscardedTwiceIntoADeckThenFails [
 	self
 		should: [ aDeck discard: aCard ]
 		raise: Error
-		withMessageText: 'The card is already in the deck'.
+		withMessageText: 'The card is already in the deck'
 ]
 
 { #category : 'tests' }
@@ -410,4 +410,96 @@ DeckTest >> testD27WhenADeckIsCreatedWithANonIntegerCardCountThenFails [
 		should: [ Deck withCardCount: 2.5 andProbabilities: probabilities ]
 		raise: Error
 		withMessageText: 'Card count must be an integer'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD28WhenADeckIsCreatedWithACardSubclassThenValid [
+
+	| aDeck aCard |
+	aCard := DummyCard new.
+	aDeck := Deck withCards: { aCard }.
+
+	self assert: aDeck draw identicalTo: aCard
+]
+
+{ #category : 'tests' }
+DeckTest >> testD29WhenADeckIsCreatedWithANullCardThenFails [
+
+	self
+		should: [ Deck withCards: { NullCard new } ]
+		raise: Error
+		withMessageText: 'Deck can only contain cards'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD30WhenADeckIsCreatedWithEqualOccurrenceProbabilitiesThenValid [
+
+	| aDeck |
+	aDeck := Deck withCardCount: 12 andEqualProbabilitiesFor: {
+			         SpeedCard.
+			         AccelerationCard.
+			         MercenaryCard.
+			         CancellationCard.
+			         RepeatCard.
+			         RedoCard }.
+
+	self assert: aDeck numberOfRemainingCards equals: 12
+]
+
+{ #category : 'tests' }
+DeckTest >> testD31WhenADeckIsCreatedWithTheSameCardInstanceTwiceThenFails [
+
+	| aCard |
+	aCard := SpeedCard new.
+
+	self
+		should: [
+			Deck withCards: {
+					aCard.
+					aCard } ]
+		raise: Error
+		withMessageText: 'The same card cannot appear twice in the deck'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD32WhenACardAlreadyAvailableInADeckIsAddedAgainThenFails [
+
+	| aDeck aCard |
+	aCard := SpeedCard new.
+	aDeck := Deck withCards: { aCard }.
+
+	self
+		should: [ aDeck addCard: aCard ]
+		raise: Error
+		withMessageText: 'The card is already in the deck'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD33WhenACollectionContainsACardAlreadyAvailableInTheDeckThenFails [
+
+	| aDeck aCard |
+	aCard := SpeedCard new.
+	aDeck := Deck withCards: { aCard }.
+
+	self
+		should: [
+			aDeck addCards: {
+					AccelerationCard new.
+					aCard } ]
+		raise: Error
+		withMessageText: 'The card is already in the deck'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD34WhenACardAlreadyDiscardedInADeckIsAddedAgainThenFails [
+
+	| aDeck aCard |
+	aCard := SpeedCard new.
+	aDeck := Deck withCards: { aCard }.
+	aDeck discard: aDeck draw.
+
+	self
+		should: [ aDeck addCard: aCard ]
+		raise: Error
+		withMessageText: 'The card is already in the deck'
 ]

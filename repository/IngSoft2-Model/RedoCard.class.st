@@ -3,7 +3,7 @@ A card that mimics the effect of the last played card, regardless of its type (i
 "
 Class {
 	#name : 'RedoCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner'
 	],
@@ -34,6 +34,12 @@ RedoCard class >> withoutOwner [
 RedoCard >> initializeOwnedBy: aShip [
 	
 	owner := aShip
+]
+
+{ #category : 'initialization' }
+RedoCard >> initializeOwnedBy: aShip targetedTo: aTargetShip [
+
+	self initializeOwnedBy: aShip
 ]
 
 { #category : 'testing' }
