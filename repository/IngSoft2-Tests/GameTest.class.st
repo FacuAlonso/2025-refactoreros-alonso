@@ -2819,3 +2819,450 @@ GameTest >> testD20WhenRedoRepeatsDefendCardAndTheTargetGetsAnotherShieldThenVal
 
 	self assert: (aGame shieldfOf: 'Player 2') equals: 4
 ]
+
+{ #category : 'tests' }
+GameTest >> testD21WhenAShipWithDoubleCardStartsABattleAndItsRollIsDoubledThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 3 5 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame skip.
+	aGame play.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD22WhenAShipWithDoubleCardIsAttackedAndItsRollIsDoubledThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 5 3 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD23WhenAShipWithDoubleCardParticipatesAsAMercenaryAndItsRollIsDoubledThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 1 8 2 4 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         MercenaryCard new.
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' 'Player 3' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame skip.
+	aGame skip.
+	aGame play.
+	aGame
+		throw: 'Mercenary Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 3').
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 3').
+	aGame play.
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD24WhenDoubleCardAffectsAMercenaryAndOnlyItsRollIsDoubledThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 10 4 2 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         MercenaryCard new.
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' 'Player 3' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame
+		throw: 'Mercenary Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 3').
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 3').
+	aGame play.
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD25WhenAShipWithDoubleCardMovesAndItsMovementRollIsUnchangedThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 2 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+
+	self assert: (aGame positionOf: 'Player 1') equals: 3
+]
+
+{ #category : 'tests' }
+GameTest >> testD26WhenAShipUsesDoubleCardAndItsFollowingBattleRollIsNotDoubledThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 3 5 1 5 3 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame skip.
+	aGame play.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD27WhenDoubleCardTargetsAShipAndAnotherBattleDoesNotConsumeItsEffectThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 2 1 1 2 5 3 3 5 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' 'Player 3' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame skip.
+	aGame skip.
+	aGame play.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 3').
+	aGame play.
+	aGame play.
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD28WhenDoubleCardIsUsedAndReturnsToTheDeckAsTheSameCardThenValid [
+
+	| aGame aDeck aBoard dice aCard |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aCard := DoubleCard new.
+	aDeck := Deck withCards: {
+			         aCard.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: aDeck draw identicalTo: aCard
+]
+
+{ #category : 'tests' }
+GameTest >> testD29WhenRedoRepeatsDoubleCardAndTheTargetDoublesItsBattleRollThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 5 3 1 3 5 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         RedoCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+	aGame play.
+	aGame skip.
+
+	aGame
+		throw: 'Redo Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 2').
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD30WhenAShipWithDoubleCardTiesABattleAndItsRollStaysDoubledUntilItEndsThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 3 6 2 3 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame skip.
+	aGame play.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD31WhenDoubleCardAffectsAShipAndDoublesItsRollIncludingSpeedCardAndAccelerationCardThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 2 1 2 6 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         AccelerationCard new.
+			         DoubleCard new.
+			         SpeedCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame throw: 'Acceleration Card' from: 'Player 1'.
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame skip.
+	aGame
+		throw: 'Speed Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 1').
+
+	aGame play.
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD32WhenTwoDoubleCardsAffectAShipAndItsBattleRollIsMultipliedByFourThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 1 2 7 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DoubleCard new.
+			         DoubleCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame skip.
+	aGame play.
+
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame
+		throw: 'Double Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 2
+]

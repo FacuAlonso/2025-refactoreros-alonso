@@ -77,7 +77,7 @@ Board >> parsecsPerSquare [
 { #category : 'actions' }
 Board >> rollDice [
 
-	^ (dice collect: [ :die | die roll ]) sum
+	^ (dice collect: [ :aDie | aDie roll ]) sum
 ]
 
 { #category : 'actions' }

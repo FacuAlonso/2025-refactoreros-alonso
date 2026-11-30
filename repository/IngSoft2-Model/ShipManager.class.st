@@ -8,7 +8,8 @@ Class {
 		'shipTurnSkips',
 		'gameShips',
 		'activeCards',
-		'deck'
+		'deck',
+		'shipsWithDouble'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -16,18 +17,18 @@ Class {
 }
 
 { #category : 'initialization' }
-ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList drawingFrom: aDeck [
+ShipManager class >> withShips: aShipList andActiveCards: anActiveCardsList drawingFrom: aDeck [
 
 	^ self new
 		  initializeWithShips: aShipList
-		  andActiveCards: aActiveCardsList
+		  andActiveCards: anActiveCardsList
 		  drawingFrom: aDeck
 ]
 
 { #category : 'actions' }
 ShipManager >> battle: aShipWithMercenaries with: anotherShipWithMercenaries on: aBoard [
 
-	| rollA rollB loserShip |
+	| rollA rollB aLoserShip |
 	rollA := self rollDiceForGroup: aShipWithMercenaries on: aBoard.
 	rollB := self rollDiceForGroup: anotherShipWithMercenaries on: aBoard.
 
@@ -36,31 +37,40 @@ ShipManager >> battle: aShipWithMercenaries with: anotherShipWithMercenaries on:
 		rollB := self
 			         rollDiceForGroup: anotherShipWithMercenaries
 			         on: aBoard ].
-		
-	loserShip := rollA > rollB
+
+	shipsWithDouble := shipsWithDouble reject: [ :aShip |
+		                   (aShipWithMercenaries includes: aShip) or: [
+			                   anotherShipWithMercenaries includes: aShip ] ].
+
+	aLoserShip := rollA > rollB
 		             ifTrue: [ anotherShipWithMercenaries first ]
 		             ifFalse: [ aShipWithMercenaries first ].
 
-	^ loserShip
+	^ aLoserShip
 ]
 
 { #category : 'checking' }
 ShipManager >> checkBattles: aShip on: aBoard [
 
-	| otherShips loserShip aShipWithMercenaries anotherShipWithMercenaries loserShipWithMercenaries |
+	| otherShips aLoserShip aShipWithMercenaries anotherShipWithMercenaries loserShipWithMercenaries |
 	aShipWithMercenaries := self getMercenariesOf: aShip.
 
-	otherShips := gameShips reject: [ :ship | aShipWithMercenaries includes: ship ].
+	otherShips := gameShips reject: [ :aCandidateShip |
+		              aShipWithMercenaries includes: aCandidateShip ].
 
 	otherShips do: [ :anotherShip |
-		(self checkIfShouldFight: aShip with: anotherShip ) ifTrue: [
+		(self checkIfShouldFight: aShip with: anotherShip) ifTrue: [
 			anotherShipWithMercenaries := self getMercenariesOf: anotherShip.
-			loserShip := self battle: aShipWithMercenaries with: anotherShipWithMercenaries on: aBoard.
-			loserShipWithMercenaries := self getMercenariesOf: loserShip.
-			loserShipWithMercenaries do: [ :ship | ship breakAShield ].
-			loserShip goToFirstSquare.
-			loserShip hasShields ifFalse: [ shipTurnSkips at: loserShip put: 2 ] ] ]
-
+			aLoserShip := self
+				              battle: aShipWithMercenaries
+				              with: anotherShipWithMercenaries
+				              on: aBoard.
+			loserShipWithMercenaries := self getMercenariesOf: aLoserShip.
+			loserShipWithMercenaries do: [ :aLosingShip |
+				aLosingShip breakAShield ].
+			aLoserShip goToFirstSquare.
+			aLoserShip hasShields ifFalse: [
+				shipTurnSkips at: aLoserShip put: 2 ] ] ]
 ]
 
 { #category : 'checking' }
@@ -110,6 +120,7 @@ ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCar
 
 	gameShips := aSetOfShips copy.
 	deck := aDeck.
+	shipsWithDouble := OrderedCollection new.
 	activeCards := aListOfActiveCards.
 	shipTurnSkips := Dictionary new.
 	gameShips do: [ :aShip | shipTurnSkips at: aShip put: 0 ]
@@ -134,12 +145,20 @@ ShipManager >> moveShip: aShip to: diceResult [
 { #category : 'actions' }
 ShipManager >> rollDiceForGroup: aShipGroup on: aBoard [
 
-	| total |
+	| total shipRoll |
 	total := 0.
-	
+
 	aShipGroup do: [ :aShip |
-		total := total + (aBoard rollDiceFor: aShip with: activeCards )].
-	
-	^ total 
-		
+		shipRoll := aBoard rollDiceFor: aShip with: activeCards.
+		shipsWithDouble do: [ :aDoubledRollShip |
+			aDoubledRollShip == aShip ifTrue: [ shipRoll := shipRoll * 2 ] ].
+		total := total + shipRoll ].
+
+	^ total
+]
+
+{ #category : 'actions' }
+ShipManager >> doubleNextBattleRollOf: aShip [
+
+	shipsWithDouble add: aShip
 ]

@@ -17,11 +17,11 @@ Class {
 }
 
 { #category : 'accessing' }
-Ship class >> for: aPlayerName startingAt: aPostion shieldedWith: aNumberOfShields holding: cards [
+Ship class >> for: aPlayerName startingAt: aPosition shieldedWith: aNumberOfShields holding: cards [
 
 	^ self new
 		  initializeFor: aPlayerName
-		  startingAt: aPostion
+		  startingAt: aPosition
 		  shieldedWith: aNumberOfShields
 		  holding: cards
 ]
@@ -41,13 +41,13 @@ Ship >> breakAShield [
 { #category : 'accessing' }
 Ship >> cardsInHand [
 
-	^ cardsInHand collect: [ :card | card name ]
+	^ cardsInHand collect: [ :aCard | aCard name ]
 ]
 
 { #category : 'validating' }
-Ship >> checkCanPlay: card whenTurnOf: aShip [
+Ship >> checkCanPlay: aCard whenTurnOf: aShip [
 
-	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
+	(aCard isPermanent and: self playerName ~= aShip playerName) ifTrue: [
 		Error signal:
 			'The ship is trying to use a permanent card out of its turn' ]
 ]
@@ -92,14 +92,13 @@ Ship >> hasShields [
 ]
 
 { #category : 'accessing' }
-Ship >> initializeFor: aPlayerName startingAt: aPostion shieldedWith: aNumberOfShields holding: cards [
+Ship >> initializeFor: aPlayerName startingAt: aPosition shieldedWith: aNumberOfShields holding: cards [
 
 	playerName := aPlayerName.
-	position := aPostion.
+	position := aPosition.
 	shields := aNumberOfShields.
 	maxShields := aNumberOfShields.
 	cardsInHand := cards
-
 ]
 
 { #category : 'accessing' }
