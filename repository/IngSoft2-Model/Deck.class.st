@@ -13,6 +13,33 @@ Class {
 	#tag : 'Deck'
 }
 
+{ #category : 'actions' }
+Deck class >> cardFrom: probabilities using: random [
+
+	| randomNumber accumulatedProbability |
+	randomNumber := random next.
+	accumulatedProbability := 0.
+
+	probabilities keysAndValuesDo: [ :cardClass :probability |
+		accumulatedProbability := accumulatedProbability + probability.
+		randomNumber < accumulatedProbability ifTrue: [ ^ cardClass new ] ].
+
+	Error signal: 'Total accumulated probability of card generation must be 1'
+]
+
+{ #category : 'instance creation' }
+Deck class >> withCardCount: aCardCount andProbabilities: probabilities [
+
+	| generatedCards random |
+	generatedCards := OrderedCollection new.
+	random := Random new.
+
+	aCardCount timesRepeat: [
+		generatedCards add: (self cardFrom: probabilities using: random) ].
+
+	^ self withCards: generatedCards
+]
+
 { #category : 'instance creation' }
 Deck class >> withCards: aCollectionOfCards [
 
@@ -39,21 +66,25 @@ Deck >> addCards: aCollectionOfCards [
 	cards addAll: aCollectionOfCards
 ]
 
+{ #category : 'actions' }
+Deck >> cardFrom: probabilities using: random [ 
+	^ self class cardFrom: probabilities using: random 
+]
+
 { #category : 'validation' }
 Deck >> checkValidCard: aCard [
 
-	| cardClasses|
-	
-	cardClasses := { 
-		SpeedCard.
-		MercenaryCard.
-		AccelerationCard.
-		CancellationCard.
-		RedoCard.
-		RepeatCard. }.
-		
-	(cardClasses includes: aCard class) ifFalse: [ 
-		Error signal: 'Deck can only contain cards']
+	| cardClasses |
+	cardClasses := {
+		               SpeedCard.
+		               MercenaryCard.
+		               AccelerationCard.
+		               CancellationCard.
+		               RedoCard.
+		               RepeatCard }.
+
+	(cardClasses includes: aCard class) ifFalse: [
+		Error signal: 'Deck can only contain cards' ]
 ]
 
 { #category : 'validation' }
@@ -96,6 +127,12 @@ Deck >> initializeWithCards: aCollectionOfCards [
 Deck >> initializeWithNoCards [
 
 	self initializeWithCards: #(  )
+]
+
+{ #category : 'accessing' }
+Deck >> numberOfRemainingCards [
+
+	^ cards size
 ]
 
 { #category : 'actions' }

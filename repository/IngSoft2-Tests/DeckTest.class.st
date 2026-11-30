@@ -296,3 +296,50 @@ DeckTest >> testD19WhenADeckRecyclesDiscardedCardsAndShufflesThemThenValid [
 
 	self assert: orderChanged
 ]
+
+{ #category : 'tests' }
+DeckTest >> testD20WhenACardIsDrawnFromADeckAfterAllRecycledCardsHaveBeenDrawnThenFails [
+
+	| aDeck |
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         AccelerationCard new }.
+
+	2 timesRepeat: { (aDeck discard: aDeck draw) }.
+
+	aDeck draw.
+	aDeck draw.
+
+	self
+		should: [ aDeck draw ]
+		raise: Error
+		withMessageText: 'There are no cards on the draw pile'
+]
+
+{ #category : 'tests' }
+DeckTest >> testD21WhenADeckIsCreatedWithAFixedCardCountAndOccurrenceProbabilitiesThenValid [
+
+	| aDeck probabilites |
+	probabilites := Dictionary new.
+	probabilites at: SpeedCard put: 1.
+
+	aDeck := Deck withCardCount: 10 andProbabilities: probabilites.
+
+	self assert: aDeck numberOfRemainingCards equals: 10
+]
+
+{ #category : 'tests' }
+DeckTest >> testD22WhenADeckIsCreatedWithOnlyOneCardTypeHavingProbabilityOfOneThenValid [
+
+	| aDeck probabilities drawnCards |
+	probabilities := Dictionary new.
+	probabilities at: SpeedCard put: 0.
+	probabilities at: AccelerationCard put: 1.
+
+	aDeck := Deck withCardCount: 10 andProbabilities: probabilities.
+
+	drawnCards := (1 to: 10) collect: [ :index | aDeck draw ].
+
+	self assert:
+		(drawnCards allSatisfy: [ :aCard | aCard class = AccelerationCard ])
+]
