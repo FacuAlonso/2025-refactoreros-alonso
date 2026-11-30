@@ -1,5 +1,5 @@
 "
-A Game collaborator that handles all Ship movements, battles and Square effect applications.
+A Game collaborator that handles ship movements, encounters, battle penalties and square effects.
 "
 Class {
 	#name : 'ShipManager',
@@ -7,8 +7,9 @@ Class {
 	#instVars : [
 		'shipTurnSkips',
 		'gameShips',
-		'activeCards',
-		'deck'
+		'cardManager',
+		'deck',
+		'battleManager'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -16,51 +17,36 @@ Class {
 }
 
 { #category : 'initialization' }
-ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList drawingFrom: aDeck [
+ShipManager class >> withShips: aShipList andCardsManagedBy: aCardManager drawingFrom: aDeck [
 
 	^ self new
 		  initializeWithShips: aShipList
-		  andActiveCards: aActiveCardsList
+		  andCardsManagedBy: aCardManager
 		  drawingFrom: aDeck
-]
-
-{ #category : 'actions' }
-ShipManager >> battle: aShipWithMercenaries with: anotherShipWithMercenaries on: aBoard [
-
-	| rollA rollB loserShip |
-	rollA := self rollDiceForGroup: aShipWithMercenaries on: aBoard.
-	rollB := self rollDiceForGroup: anotherShipWithMercenaries on: aBoard.
-
-	[ rollA = rollB ] whileTrue: [
-		rollA := self rollDiceForGroup: aShipWithMercenaries on: aBoard.
-		rollB := self
-			         rollDiceForGroup: anotherShipWithMercenaries
-			         on: aBoard ].
-		
-	loserShip := rollA > rollB
-		             ifTrue: [ anotherShipWithMercenaries first ]
-		             ifFalse: [ aShipWithMercenaries first ].
-
-	^ loserShip
 ]
 
 { #category : 'checking' }
 ShipManager >> checkBattles: aShip on: aBoard [
 
-	| otherShips loserShip aShipWithMercenaries anotherShipWithMercenaries loserShipWithMercenaries |
+	| otherShips aLoserShip aShipWithMercenaries anotherShipWithMercenaries loserShipWithMercenaries |
 	aShipWithMercenaries := self getMercenariesOf: aShip.
 
-	otherShips := gameShips reject: [ :ship | aShipWithMercenaries includes: ship ].
+	otherShips := gameShips reject: [ :aCandidateShip |
+		              aShipWithMercenaries includes: aCandidateShip ].
 
 	otherShips do: [ :anotherShip |
-		(self checkIfShouldFight: aShip with: anotherShip ) ifTrue: [
+		(self checkIfShouldFight: aShip with: anotherShip) ifTrue: [
 			anotherShipWithMercenaries := self getMercenariesOf: anotherShip.
-			loserShip := self battle: aShipWithMercenaries with: anotherShipWithMercenaries on: aBoard.
-			loserShipWithMercenaries := self getMercenariesOf: loserShip.
-			loserShipWithMercenaries do: [ :ship | ship breakAShield ].
-			loserShip goToFirstSquare.
-			loserShip hasShields ifFalse: [ shipTurnSkips at: loserShip put: 2 ] ] ]
-
+			aLoserShip := battleManager
+				              battle: aShipWithMercenaries
+				              with: anotherShipWithMercenaries
+				              on: aBoard.
+			loserShipWithMercenaries := self getMercenariesOf: aLoserShip.
+			loserShipWithMercenaries do: [ :aLosingShip |
+				aLosingShip breakAShield ].
+			aLoserShip goToFirstSquare.
+			aLoserShip hasShields ifFalse: [
+				shipTurnSkips at: aLoserShip put: 2 ] ] ]
 ]
 
 { #category : 'checking' }
@@ -82,6 +68,12 @@ ShipManager >> consumeTurnSkip: aShip [
 ]
 
 { #category : 'actions' }
+ShipManager >> doubleNextBattleRollOf: aShip [
+
+	battleManager doubleNextBattleRollOf: aShip
+]
+
+{ #category : 'actions' }
 ShipManager >> drawCardFor: aShip [
 
 	deck canDraw ifTrue: [ aShip drawCard: deck draw ]
@@ -90,13 +82,7 @@ ShipManager >> drawCardFor: aShip [
 { #category : 'accessing' }
 ShipManager >> getMercenariesOf: aShip [
 
-	| shipWithMercenaries |
-	shipWithMercenaries := OrderedCollection new.
-	shipWithMercenaries add: aShip.
-	activeCards do: [ :aCard |
-		aCard applyMercenaryEffectFor: aShip in: shipWithMercenaries ].
-
-	^ shipWithMercenaries
+	^ cardManager mercenariesOf: aShip
 ]
 
 { #category : 'checking' }
@@ -106,11 +92,12 @@ ShipManager >> hasTurnSkips: aShip [
 ]
 
 { #category : 'initialization' }
-ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards drawingFrom: aDeck [
+ShipManager >> initializeWithShips: aSetOfShips andCardsManagedBy: aCardManager drawingFrom: aDeck [
 
 	gameShips := aSetOfShips copy.
 	deck := aDeck.
-	activeCards := aListOfActiveCards.
+	battleManager := BattleManager withCardsManagedBy: aCardManager.
+	cardManager := aCardManager.
 	shipTurnSkips := Dictionary new.
 	gameShips do: [ :aShip | shipTurnSkips at: aShip put: 0 ]
 ]
@@ -129,17 +116,4 @@ ShipManager >> landShip: aShip atSquare: nextSquare on: aBoard [
 ShipManager >> moveShip: aShip to: diceResult [
 
 	aShip moveForwardBy: diceResult
-]
-
-{ #category : 'actions' }
-ShipManager >> rollDiceForGroup: aShipGroup on: aBoard [
-
-	| total |
-	total := 0.
-	
-	aShipGroup do: [ :aShip |
-		total := total + (aBoard rollDiceFor: aShip with: activeCards )].
-	
-	^ total 
-		
 ]

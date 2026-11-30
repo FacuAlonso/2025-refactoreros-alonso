@@ -1,3 +1,6 @@
+"
+Base class for card objects.
+"
 Class {
 	#name : 'Card',
 	#superclass : 'Object',
@@ -5,3 +8,7 @@ Class {
 	#package : 'IngSoft2-Model',
 	#tag : 'Card'
 }
+
+{ #category : 'validation' }
+Card >> checkCanBeInDeck [
+]

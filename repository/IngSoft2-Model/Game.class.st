@@ -9,11 +9,8 @@ Class {
 		'shipManager',
 		'ships',
 		'board',
-		'activeCards',
-		'lastCardPlayed',
-		'nextSquare',
-		'deck',
-		'replayedEffects'
+		'cardManager',
+		'nextSquare'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -90,58 +87,31 @@ Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom
 ]
 
 { #category : 'actions' }
-Game >> applyCancellationTo: aTarget [
-
-	| cardToBeCancelled |
-	cardToBeCancelled := activeCards
-		                     detect: [ :aCard |
-			                     aCard name = aTarget cardName and: [
-				                     aCard ownerName = aTarget shipName ] ]
-		                     ifNone: [
-		                     Error signal:
-			                     'Targeted Card is not within active permanent cards' ].
-
-	activeCards remove: cardToBeCancelled.
-	(replayedEffects includes: cardToBeCancelled)
-		ifTrue: [ replayedEffects remove: cardToBeCancelled ]
-		ifFalse: [ deck discard: cardToBeCancelled ]
-]
-
-{ #category : 'actions' }
 Game >> applyRedoTo: aTarget from: aShip [
 
-	| replayedCard |
-	lastCardPlayed checkIfPresent.
-	replayedCard := lastCardPlayed class withoutOwner.
-	aShip checkCanPlay: replayedCard whenTurnOf: ships first.
-
-	aTarget shipName
-		ifEmpty: [ replayedCard initializeOwnedBy: aShip ]
-		ifNotEmpty: [
-			replayedCard
-				initializeOwnedBy: aShip
-				targetedTo: (self searchShipByName: aTarget shipName) ].
-
-	replayedCard playIn: self alongWith: activeCards targetedAt: aTarget.
-	replayedCard isPermanent ifTrue: [ replayedEffects add: replayedCard ]
+	cardManager
+		replayLastCardFrom: aShip
+		whenTurnOf: ships first
+		targetedAt: aTarget
+		in: self
 ]
 
 { #category : 'actions' }
 Game >> applyRepeatTo: aTarget [
 
-	| targetedShip |
-	targetedShip := self searchShipByName: aTarget shipName.
+	| aTargetShip |
+	aTargetShip := self searchShipByName: aTarget shipName.
 
-	shipManager landShip: targetedShip atSquare: nextSquare on: board
+	shipManager landShip: aTargetShip atSquare: nextSquare on: board
 ]
 
 { #category : 'accessing' }
 Game >> cardsInHandOf: aShipName [
 
-	| queriedShip |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip |
+	aShip := self searchShipByName: aShipName.
 
-	^ queriedShip cardsInHand
+	^ aShip cardsInHand
 ]
 
 { #category : 'actions' }
@@ -159,36 +129,41 @@ Game >> checkIfAllowedToPlay: aShip [
 	Error signal: aShip playerName , ' must skip this turn'
 ]
 
+{ #category : 'actions' }
+Game >> doubleNextBattleRollOf: aShipName [
+
+	| aShip |
+	aShip := self searchShipByName: aShipName.
+	shipManager doubleNextBattleRollOf: aShip
+]
+
 { #category : 'initialization' }
 Game >> initializeWith: aSetOfShips on: aBoard toPlayFor: aNumberOfLaps drawingFrom: aDeck [
 
 	ships := aSetOfShips copy.
 	lapsGoal := aNumberOfLaps.
-	activeCards := OrderedCollection new.
-	replayedEffects := OrderedCollection new.
-	deck := aDeck.
+	cardManager := CardManager drawingFrom: aDeck.
 	shipManager := ShipManager
 		               withShips: ships
-		               andActiveCards: activeCards
-		               drawingFrom: deck.
+		               andCardsManagedBy: cardManager
+		               drawingFrom: aDeck.
 	board := aBoard.
-	nextSquare := EmptySquare new.
-	lastCardPlayed := NullCard new
+	nextSquare := EmptySquare new
 ]
 
 { #category : 'accessing' }
 Game >> isGameFinished [
 
-	^ ships anySatisfy: [ :ship | ship hasReachedLap: lapsGoal ]
+	^ ships anySatisfy: [ :aShip | aShip hasReachedLap: lapsGoal ]
 ]
 
 { #category : 'accessing' }
 Game >> lapCountOf: aShipName [
 
-	| queriedShip |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip |
+	aShip := self searchShipByName: aShipName.
 
-	^ queriedShip lapCount
+	^ aShip lapCount
 ]
 
 { #category : 'actions' }
@@ -198,27 +173,19 @@ Game >> play [
 	self checkForActiveGame.
 	aShip := ships addLast: ships removeFirst.
 	self checkIfAllowedToPlay: aShip.
-	diceOutcome := board rollDiceFor: aShip with: activeCards.
+	diceOutcome := board rollDiceFor: aShip with: cardManager.
 	shipManager moveShip: aShip to: diceOutcome.
 	nextSquare := board squareAt: aShip boardPosition.
 	shipManager landShip: aShip atSquare: nextSquare on: board
 ]
 
-{ #category : 'actions' }
-Game >> playCard: aCard from: aShip targetedAt: aTarget [
-
-	aCard playIn: self alongWith: activeCards targetedAt: aTarget.
-	aShip removeCard: aCard.
-	aCard isPermanent ifFalse: [ deck discard: aCard ]
-]
-
 { #category : 'accessing' }
 Game >> positionOf: aShipName [
 
-	| queriedShip |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip |
+	aShip := self searchShipByName: aShipName.
 
-	^ queriedShip boardPosition
+	^ aShip boardPosition
 ]
 
 { #category : 'accessing' }
@@ -234,27 +201,35 @@ Game >> rank: aSetOfShips [
 { #category : 'accessing' }
 Game >> rankingOf: aShipName [
 
-	| queriedShip |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip |
+	aShip := self searchShipByName: aShipName.
 
-	^ (self rank: ships) indexOf: queriedShip
+	^ (self rank: ships) indexOf: aShip
 ]
 
 { #category : 'actions' }
-Game >> searchShipByName: queriedShipName [
+Game >> reinforceShipWithAShield: aShipName [
 
-	^ ships detect: [ :aShip | aShip playerName = queriedShipName ]
-		   ifNone: [
-		   Error signal: 'No ship by that name exists in the game' ]
+	| aShip |
+	aShip := self searchShipByName: aShipName.
+	aShip reinforceWithAShield
+]
+
+{ #category : 'actions' }
+Game >> searchShipByName: aShipName [
+
+	^ ships
+		  detect: [ :aShip | aShip playerName = aShipName ]
+		  ifNone: [ Error signal: 'No ship by that name exists in the game' ]
 ]
 
 { #category : 'accessing' }
 Game >> shieldfOf: aShipName [
 
-	| queriedShip |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip |
+	aShip := self searchShipByName: aShipName.
 
-	^ queriedShip shields
+	^ aShip shields
 ]
 
 { #category : 'actions' }
@@ -269,33 +244,35 @@ Game >> skip [
 { #category : 'actions' }
 Game >> throw: aCardName from: aShipName [
 
-	| queriedShip card |
-	queriedShip := self searchShipByName: aShipName.
+	| aShip aCard |
+	aShip := self searchShipByName: aShipName.
 
-	card := queriedShip throw: aCardName whenTurnOf: (ships at: 1).
+	aCard := aShip throw: aCardName whenTurnOf: (ships at: 1).
 
-	self playCard: card from: queriedShip targetedAt: (Target ship: '')
+	cardManager
+		play: aCard
+		from: aShip
+		in: self
+		targetedAt: (Target ship: '')
 ]
 
 { #category : 'actions' }
 Game >> throw: aCardName from: aShipName to: aTarget [
 
-	| queriedShip card queriedTargetShip |
-	queriedShip := self searchShipByName: aShipName.
-	queriedTargetShip := self searchShipByName: aTarget shipName.
+	| aShip aCard aTargetShip |
+	aShip := self searchShipByName: aShipName.
+	aTargetShip := self searchShipByName: aTarget shipName.
 
-	card := queriedShip
-		        throw: aCardName
-		        whenTurnOf: (ships at: 1)
-		        to: queriedTargetShip.
+	aCard := aShip
+		         throw: aCardName
+		         whenTurnOf: (ships at: 1)
+		         to: aTargetShip.
 
-	self playCard: card from: queriedShip targetedAt: aTarget
-]
-
-{ #category : 'actions' }
-Game >> updateLastPlayedCard: aCard [
-
-	lastCardPlayed := aCard
+	cardManager
+		play: aCard
+		from: aShip
+		in: self
+		targetedAt: aTarget
 ]
 
 { #category : 'accessing' }

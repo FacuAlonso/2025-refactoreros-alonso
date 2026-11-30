@@ -66,13 +66,10 @@ MercenaryCard >> ownerName [
 	^ owner playerName
 ]
 
-{ #category : 'accessing' }
-MercenaryCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+MercenaryCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
-	| activeMercenaryCards |
-	activeMercenaryCards := activeCards select: [ :aCard | aCard name = 'Mercenary Card' ]. 
-	(activeMercenaryCards anySatisfy: [ :aCard | aCard hasTarget: aTarget ]) ifTrue: [ Error signal: 'Ship has already been hired as mercenary' ].
-
-	activeCards add: self.
-	aGame updateLastPlayedCard: self.
+	aCardManager checkCanHire: aTarget.
+	aCardManager activate: self.
+	aCardManager updateLastPlayedCard: self
 ]

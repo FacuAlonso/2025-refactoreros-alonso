@@ -14,15 +14,15 @@ Class {
 }
 
 { #category : 'actions' }
-Deck class >> cardFrom: probabilities using: random [
+Deck class >> cardFrom: probabilities using: aRandomGenerator [
 
 	| randomNumber accumulatedProbability |
-	randomNumber := random next * probabilities values sum.
+	randomNumber := aRandomGenerator next * probabilities values sum.
 	accumulatedProbability := 0.
 
-	probabilities keysAndValuesDo: [ :cardClass :probability |
+	probabilities keysAndValuesDo: [ :aCardClass :probability |
 		accumulatedProbability := accumulatedProbability + probability.
-		randomNumber < accumulatedProbability ifTrue: [ ^ cardClass new ] ].
+		randomNumber < accumulatedProbability ifTrue: [ ^ aCardClass new ] ].
 
 	Error signal: 'No card matches the random selection'
 ]
@@ -59,8 +59,8 @@ Deck class >> withCardCount: aCardCount andEqualProbabilitiesFor: cardClasses [
 
 	| probabilities |
 	probabilities := Dictionary new.
-	cardClasses do: [ :cardClass |
-		probabilities at: cardClass put: 1 / cardClasses size ].
+	cardClasses do: [ :aCardClass |
+		probabilities at: aCardClass put: 1 / cardClasses size ].
 
 	^ self withCardCount: aCardCount andProbabilities: probabilities
 ]
@@ -68,15 +68,15 @@ Deck class >> withCardCount: aCardCount andEqualProbabilitiesFor: cardClasses [
 { #category : 'instance creation' }
 Deck class >> withCardCount: aCardCount andProbabilities: probabilities [
 
-	| generatedCards random |
+	| generatedCards aRandomGenerator |
 	self checkValidCardCount: aCardCount.
 	self checkValidProbabilities: probabilities.
 
 	generatedCards := OrderedCollection new.
-	random := Random new.
+	aRandomGenerator := Random new.
 
 	aCardCount timesRepeat: [
-		generatedCards add: (self cardFrom: probabilities using: random) ].
+		generatedCards add: (self cardFrom: probabilities using: aRandomGenerator) ].
 
 	^ self withCards: generatedCards
 ]
@@ -118,16 +118,17 @@ Deck >> canDraw [
 { #category : 'validation' }
 Deck >> checkCardIsNotInDeck: aCard [
 
-	((cards anySatisfy: [ :each | each == aCard ]) or: [
-		 discardedCards anySatisfy: [ :each | each == aCard ] ]) ifTrue: [
-		Error signal: 'The card is already in the deck' ]
+	((cards anySatisfy: [ :anotherCard | anotherCard == aCard ]) or: [
+		 discardedCards anySatisfy: [ :anotherCard | anotherCard == aCard ] ])
+		ifTrue: [ Error signal: 'The card is already in the deck' ]
 ]
 
 { #category : 'validation' }
 Deck >> checkValidCard: aCard [
 
 	(aCard isKindOf: Card) ifFalse: [
-		Error signal: 'Deck can only contain cards' ]
+		Error signal: 'Deck can only contain cards' ].
+	aCard checkCanBeInDeck
 ]
 
 { #category : 'validation' }
@@ -139,7 +140,8 @@ Deck >> checkValidCards: aCollectionOfCards [
 	checkedCards := OrderedCollection new.
 	aCollectionOfCards do: [ :aCard |
 		self checkValidCard: aCard.
-		(checkedCards anySatisfy: [ :each | each == aCard ]) ifTrue: [
+		(checkedCards anySatisfy: [ :anotherCard | anotherCard == aCard ])
+			ifTrue: [
 			Error signal: 'The same card cannot appear twice in the deck' ].
 		checkedCards add: aCard ]
 ]

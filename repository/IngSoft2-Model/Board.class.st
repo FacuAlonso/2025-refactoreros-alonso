@@ -77,21 +77,16 @@ Board >> parsecsPerSquare [
 { #category : 'actions' }
 Board >> rollDice [
 
-	^ (dice collect: [ :die | die roll ]) sum
+	^ (dice collect: [ :aDie | aDie roll ]) sum
 ]
 
 { #category : 'actions' }
-Board >> rollDiceFor: aShip with: activeCards [
+Board >> rollDiceFor: aShip with: aCardManager [
 
-	| extraPointsForThrow diceResult |
-	diceResult := self rollDice .
+	| diceResult |
+	diceResult := self rollDice.
 
-	extraPointsForThrow := 0.
-	activeCards do: [ :aCard |
-		extraPointsForThrow := extraPointsForThrow
-		                       + (aCard applyThrowEffectFor: aShip) ].
-
-	^ diceResult + extraPointsForThrow
+	^ diceResult + (aCardManager extraRollFor: aShip)
 ]
 
 { #category : 'accessing' }

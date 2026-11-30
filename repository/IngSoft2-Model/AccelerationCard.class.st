@@ -56,9 +56,9 @@ AccelerationCard >> ownerName [
 	^ owner playerName
 ]
 
-{ #category : 'accessing' }
-AccelerationCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+AccelerationCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
-	activeCards add: self.
-	aGame updateLastPlayedCard: self.
+	aCardManager activate: self.
+	aCardManager updateLastPlayedCard: self
 ]

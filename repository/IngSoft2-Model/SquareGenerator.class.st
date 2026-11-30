@@ -73,11 +73,11 @@ SquareGenerator >> initializeWith: squaresAndProbability [
 { #category : 'actions' }
 SquareGenerator >> squareType [
 
-	| sampleList randomNumberGenerator sumResult randomNumber probabilityList |
-	randomNumberGenerator := Random new.
+	| sampleList aRandomGenerator sumResult randomNumber probabilityList |
+	aRandomGenerator := Random new.
 
 	sumResult := 0.
-	randomNumber := randomNumberGenerator next.
+	randomNumber := aRandomGenerator next.
 
 	sampleList := squaresWithProbability keys.
 	probabilityList := squaresWithProbability values.

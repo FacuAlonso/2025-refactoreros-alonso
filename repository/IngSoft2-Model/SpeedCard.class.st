@@ -59,9 +59,9 @@ SpeedCard >> ownerName [
 	^ owner playerName
 ]
 
-{ #category : 'accessing' }
-SpeedCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+SpeedCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
-	activeCards add: self.
-	aGame updateLastPlayedCard: self.
+	aCardManager activate: self.
+	aCardManager updateLastPlayedCard: self
 ]

@@ -35,9 +35,9 @@ RepeatCard >> name [
 	^ 'Repeat Card'
 ]
 
-{ #category : 'accessing' }
-RepeatCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+RepeatCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
 	aGame applyRepeatTo: aTarget.
-	aGame updateLastPlayedCard: self
+	aCardManager updateLastPlayedCard: self
 ]
