@@ -5,7 +5,8 @@ Class {
 	#name : 'Deck',
 	#superclass : 'Object',
 	#instVars : [
-		'cards'
+		'cards',
+		'discardedCards'
 	],
 	#category : 'IngSoft2-Model-Deck',
 	#package : 'IngSoft2-Model',
@@ -24,14 +25,14 @@ Deck class >> withNoCards [
 	^ self new initializeWithNoCards
 ]
 
-{ #category : 'adding' }
+{ #category : 'actions' }
 Deck >> addCard: aCard [
 
 	self checkValidCard: aCard.
 	cards add: aCard
 ]
 
-{ #category : 'adding' }
+{ #category : 'actions' }
 Deck >> addCards: aCollectionOfCards [
 
 	self checkValidCards: aCollectionOfCards.
@@ -54,9 +55,20 @@ Deck >> checkValidCards: aCollectionOfCards [
 	aCollectionOfCards do: [ :aCard | self checkValidCard: aCard ]
 ]
 
-{ #category : 'drawing' }
+{ #category : 'actions' }
+Deck >> discard: aCard [
+
+	self checkValidCard: aCard.
+	((cards anySatisfy: [ :each | each == aCard ]) or: [
+		 discardedCards anySatisfy: [ :each | each == aCard ] ]) ifTrue: [
+		Error signal: 'The card is already in the deck' ].
+	discardedCards add: aCard
+]
+
+{ #category : 'actions' }
 Deck >> draw [
 
+	cards isEmpty ifTrue: [ self recycleDiscardedCards ].
 	cards isEmpty ifTrue: [
 		Error signal: 'There are no cards on the draw pile' ].
 
@@ -67,11 +79,19 @@ Deck >> draw [
 Deck >> initializeWithCards: aCollectionOfCards [
 
 	self checkValidCards: aCollectionOfCards.
-	cards := OrderedCollection withAll: aCollectionOfCards
+	cards := OrderedCollection withAll: aCollectionOfCards.
+	discardedCards := OrderedCollection new
 ]
 
 { #category : 'initialization' }
 Deck >> initializeWithNoCards [
 
-	cards := OrderedCollection new
+	self initializeWithCards: #(  )
+]
+
+{ #category : 'actions' }
+Deck >> recycleDiscardedCards [
+
+	cards addAll: discardedCards.
+	discardedCards removeAll
 ]
