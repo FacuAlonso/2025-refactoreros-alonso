@@ -1989,3 +1989,37 @@ GameTest >> testC32WhenAShipUsesRedoCardAfterAMercenaryCardAndTwoShipsHelpInBatt
 
 	self assert: (aGame shieldfOf: 'Player 4') equals: 2
 ]
+
+{ #category : 'tests' }
+GameTest >> testD01WhenAShipLandsOnDrawCardSquareAndDrawsFromTheGameDeckThenValid [
+
+	| aGame aDeck dice squares aBoard |
+	dice := OrderedCollection new.
+	dice add: (LoadedDie withSetNumbers: #( 2 )).
+
+	squares := {
+		           EmptySquare new.
+		           EmptySquare new.
+		           DrawCardSquare new.
+		           EmptySquare new } asOrderedCollection.
+
+	aBoard := Board
+		          populatedOf: squares
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         SpeedCard new.
+			         AccelerationCard new }.
+
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame play.
+
+	self assert: aDeck numberOfRemainingCards equals: 0
+]

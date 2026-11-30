@@ -11,7 +11,8 @@ Class {
 		'board',
 		'activeCards',
 		'lastCardPlayed',
-		'nextSquare'
+		'nextSquare',
+		'deck'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -102,7 +103,11 @@ Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom
 				 shieldedWith: 3
 				 holding: cards) ].
 
-	^ self new initializeWith: ships on: aBoard toPlayFor: aLapGoal
+	^ self new
+		  initializeWith: ships
+		  on: aBoard
+		  toPlayFor: aLapGoal
+		  drawingFrom: aDeckOfCards
 ]
 
 { #category : 'actions' }
@@ -177,6 +182,15 @@ Game >> initializeWith: aSetOfships on: aBoard toPlayFor: aNumberOfLaps [
 	board := aBoard.	
 	nextSquare := EmptySquare new.
 	lastCardPlayed := NullCard new.
+]
+
+{ #category : 'initialization' }
+Game >> initializeWith: aSetOfShips on: aBoard toPlayFor: aNumberOfLaps drawingFrom: aDeck [
+
+	self initializeWith: aSetOfShips on: aBoard toPlayFor: aNumberOfLaps.
+
+	deck := aDeck.
+	shipManager useDeck: deck
 ]
 
 { #category : 'accessing' }

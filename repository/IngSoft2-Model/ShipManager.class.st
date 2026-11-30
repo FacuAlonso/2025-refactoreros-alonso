@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'shipTurnSkips',
 		'gameShips',
-		'activeCards'
+		'activeCards',
+		'deck'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -79,6 +80,12 @@ ShipManager >> consumeTurnSkip: aShip [
 	shipTurnSkips at: aShip put: currentTurnSkips - 1
 ]
 
+{ #category : 'actions' }
+ShipManager >> drawCardFor: aShip [
+
+	aShip drawCard: deck draw
+]
+
 { #category : 'accessing' }
 ShipManager >> getMercenariesOf: aShip [
 
@@ -133,4 +140,10 @@ ShipManager >> rollDiceForGroup: aShipGroup on: aBoard [
 	
 	^ total 
 		
+]
+
+{ #category : 'actions' }
+ShipManager >> useDeck: aDeck [
+
+	deck := aDeck
 ]
