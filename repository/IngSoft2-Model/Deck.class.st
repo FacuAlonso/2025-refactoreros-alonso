@@ -12,6 +12,17 @@ Class {
 	#tag : 'Deck'
 }
 
+{ #category : 'instance creation' }
+Deck class >> withCards: aCollectionOfCards [
+
+	^ self new initializeWithCards: aCollectionOfCards
+]
+
+{ #category : 'instance creation' }
+Deck class >> withNoCards [
+	^ self new initializeWithNoCards
+]
+
 { #category : 'drawing' }
 Deck >> draw [
 	
