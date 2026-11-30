@@ -702,6 +702,53 @@ GameTest >> testB18WhenAShipLandsOnExhaustedHyperJumpAndAdvancesAccordingToRecyc
 ]
 
 { #category : 'tests' }
+GameTest >> testB19WhenAShipLosesAllShieldsAndtSkipsTwoTurnsAndRechargesThenValid [
+
+	| aGame aBoard dice |
+	dice := OrderedCollection new.
+	dice add:
+		(LoadedDie withSetNumbers: #( 1 1 8 1 1 1 8 1 2 1 8 1 1 1 1 )).
+
+	aBoard := Board
+		          populatedBy: SquareGenerator withOnlyEmptySquares
+		          anAmountOf: 20
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 2.
+
+	5 timesRepeat: [ aGame play ].
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 0.
+
+	aGame play.
+
+	self
+		should: [ aGame play ]
+		raise: Error
+		withMessageText: 'Player 1 must skip this turn'.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 0.
+
+	aGame play.
+
+	self
+		should: [ aGame play ]
+		raise: Error
+		withMessageText: 'Player 1 must skip this turn'.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 3.
+
+	aGame play.
+	aGame play.
+
+	self assert: (aGame positionOf: 'Player 1') equals: 2
+]
+
+{ #category : 'tests' }
 GameTest >> testC01WhenShipIsCreatedWithTwoCardsThenValid [
 
 	| aGame dice squareGenerator shipNames aBoard aBoardSize|

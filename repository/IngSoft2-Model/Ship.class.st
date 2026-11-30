@@ -44,10 +44,27 @@ Ship >> cardsInHand [
 	^ cardsInHand collect: [ :card | card name ]
 ]
 
+{ #category : 'validating' }
+Ship >> checkCanPlay: card whenTurnOf: aShip [
+
+	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
+		Error signal:
+			'The ship is trying to use a permanent card out of its turn' ]
+]
+
 { #category : 'actions' }
 Ship >> drawCard: aCard [
 		
 	cardsInHand add: aCard
+]
+
+{ #category : 'finding/searching' }
+Ship >> findCardInHandNamed: aCardName [
+
+	^ cardsInHand detect: [ :aCard |
+		aCard name = aCardName ]
+	
+		ifNone: [ Error signal: 'The ship does not have this card' ]
 ]
 
 { #category : 'actions' }
@@ -136,33 +153,23 @@ Ship >> shields [
 { #category : 'actions' }
 Ship >> throw: aCardName whenTurnOf: aShip [
 
-	| card |
-	(cardsInHand anySatisfy: [ :aCard | aCard name = aCardName ])
-		ifFalse: [ Error signal: 'The ship does not have this card' ].
-	card := cardsInHand detect: [ :aCard | aCard name = aCardName ].
+	| aCard |
+	aCard := self findCardInHandNamed: aCardName.
+	self checkCanPlay: aCard whenTurnOf: aShip .
 
-	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
-		Error signal:
-			'The ship is trying to use a permanent card out of its turn' ].
+	cardsInHand remove: aCard.
 
-	cardsInHand remove: card.
-
-	^ card class ownedBy: self
+	^ aCard class ownedBy: self
 ]
 
 { #category : 'actions' }
 Ship >> throw: aCardName whenTurnOf: aShip to: aTargetShip [
 
-	| card |
-	(cardsInHand anySatisfy: [ :aCard | aCard name = aCardName ])
-		ifFalse: [ Error signal: 'The ship does not have this card' ].
-	card := cardsInHand detect: [ :aCard | aCard name = aCardName ].
+	| aCard |
+	aCard := self findCardInHandNamed: aCardName.
+	self checkCanPlay: aCard whenTurnOf: aShip.
 
-	(card isPermanent and: self playerName ~= aShip playerName) ifTrue: [
-		Error signal:
-			'The ship is trying to use a permanent card out of its turn' ].
+	cardsInHand remove: aCard.
 
-	cardsInHand remove: card.
-
-	^ card class ownedBy: self targetedTo: aTargetShip
+	^ aCard class ownedBy: self targetedTo: aTargetShip
 ]

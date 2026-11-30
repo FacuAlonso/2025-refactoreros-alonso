@@ -1,5 +1,5 @@
 "
-A square that resets all ships positions (a dictionary: 'shipName' -> position) to ""1"" (positions from current lap, since this object doesn't receive lap information)
+A square that sends all ships to the start of their current lap and breaks one shield each. Does not trigger battles.
 "
 Class {
 	#name : 'AtomicBombSquare',

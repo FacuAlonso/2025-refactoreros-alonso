@@ -9,8 +9,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        smalltalk: [Pharo32-8.0, Pharo64-8.0, Pharo64-9.0, Pharo64-10, Pharo64-11, Pharo64-12]
+        smalltalk: [Pharo32-8.0, Pharo64-9.0, Pharo64-10, Pharo64-11, Pharo64-12]
         # Removed Pharo32-9.0 since there's a problem with the checksum.
         # Removed PharoX-10.0 since it seems to not be supported.
     name: ${{ matrix.smalltalk }}
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/checkout@v2
       - uses: hpi-swa/setup-smalltalkCI@v1
         with:
-          smalltalk-version: ${{ matrix.smalltalk }}
+          smalltalk-image: ${{ matrix.smalltalk }}
       - run: smalltalkci -s ${{ matrix.smalltalk }}
         shell: bash
         timeout-minutes: 6

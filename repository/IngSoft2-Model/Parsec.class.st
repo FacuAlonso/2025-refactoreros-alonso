@@ -7,9 +7,9 @@ Class {
 	#instVars : [
 		'distance'
 	],
-	#category : 'IngSoft2-Model-Game',
+	#category : 'IngSoft2-Model-DistanceUnits',
 	#package : 'IngSoft2-Model',
-	#tag : 'Game'
+	#tag : 'DistanceUnits'
 }
 
 { #category : 'instance creation' }
