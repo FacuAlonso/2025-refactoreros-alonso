@@ -25,36 +25,41 @@ ShipManager class >> withShips: aShipList andCardsManagedBy: aCardManager drawin
 		  drawingFrom: aDeck
 ]
 
+{ #category : 'actions' }
+ShipManager >> applyBattlePenaltiesTo: aShip [
+
+	| shipWithMercenaries |
+	shipWithMercenaries := self getMercenariesOf: aShip.
+	shipWithMercenaries do: [ :aLosingShip | aLosingShip breakAShield ].
+	aShip goToFirstSquare.
+	aShip hasShields ifFalse: [ shipTurnSkips at: aShip put: 2 ]
+]
+
 { #category : 'checking' }
 ShipManager >> checkBattles: aShip on: aBoard [
 
-	| otherShips aLoserShip aShipWithMercenaries anotherShipWithMercenaries loserShipWithMercenaries |
+	| otherShips aLoserShip aShipWithMercenaries anotherShipWithMercenaries |
 	aShipWithMercenaries := self getMercenariesOf: aShip.
 
 	otherShips := gameShips reject: [ :aCandidateShip |
 		              aShipWithMercenaries includes: aCandidateShip ].
 
 	otherShips do: [ :anotherShip |
-		(self checkIfShouldFight: aShip with: anotherShip) ifTrue: [
-			anotherShipWithMercenaries := self getMercenariesOf: anotherShip.
+		anotherShipWithMercenaries := self getMercenariesOf: anotherShip.
+		(self
+			 checkIfShouldFight: aShip
+			 withGroup: anotherShipWithMercenaries) ifTrue: [
 			aLoserShip := battleManager
 				              battle: aShipWithMercenaries
 				              with: anotherShipWithMercenaries
 				              on: aBoard.
-			loserShipWithMercenaries := self getMercenariesOf: aLoserShip.
-			loserShipWithMercenaries do: [ :aLosingShip |
-				aLosingShip breakAShield ].
-			aLoserShip goToFirstSquare.
-			aLoserShip hasShields ifFalse: [
-				shipTurnSkips at: aLoserShip put: 2 ] ] ]
+			self applyBattlePenaltiesTo: aLoserShip ] ]
 ]
 
 { #category : 'checking' }
-ShipManager >> checkIfShouldFight: aShip with: anotherShip [
+ShipManager >> checkIfShouldFight: aShip withGroup: anotherShipWithMercenaries [
 
-	| anotherShipWithMercenaries |
-	anotherShipWithMercenaries := self getMercenariesOf: anotherShip.
-	^ (anotherShip isAtTheSameSquareAs: aShip) and:
+	^ (anotherShipWithMercenaries first isAtTheSameSquareAs: aShip) and:
 		  (anotherShipWithMercenaries includes: aShip) not
 ]
 
