@@ -14,12 +14,6 @@ Class {
 }
 
 { #category : 'instance creation' }
-SpeedCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip
-]
-
-{ #category : 'instance creation' }
 SpeedCard class >> withoutOwner [
 
 	^ self new initializeOwnedBy: NullShip new targetedTo: NullShip new

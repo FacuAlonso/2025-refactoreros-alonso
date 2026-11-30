@@ -13,12 +13,6 @@ Class {
 }
 
 { #category : 'instance creation' }
-AccelerationCard class >> ownedBy: aShip [
-
-	^ self new initializeOwnedBy: aShip
-]
-
-{ #category : 'instance creation' }
 AccelerationCard class >> withoutOwner [
 
 	^ self new initializeOwnedBy: NullShip new

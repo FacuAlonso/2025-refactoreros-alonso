@@ -13,18 +13,6 @@ Class {
 }
 
 { #category : 'instance creation' }
-RedoCard class >> ownedBy: aShip [
-
-	^ self new initializeOwnedBy: aShip
-]
-
-{ #category : 'instance creation' }
-RedoCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new initializeOwnedBy: aShip
-]
-
-{ #category : 'instance creation' }
 RedoCard class >> withoutOwner [
 
 	^ self new initializeOwnedBy: NullShip new

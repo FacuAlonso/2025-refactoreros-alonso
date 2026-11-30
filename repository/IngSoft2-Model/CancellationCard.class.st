@@ -10,12 +10,6 @@ Class {
 }
 
 { #category : 'instance creation' }
-CancellationCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new 
-]
-
-{ #category : 'instance creation' }
 CancellationCard class >> withoutOwner [
 
 	^ self new 

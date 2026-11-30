@@ -10,12 +10,6 @@ Class {
 }
 
 { #category : 'instance creation' }
-RepeatCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new 
-]
-
-{ #category : 'instance creation' }
 RepeatCard class >> withoutOwner [
 
 	^ self new 
