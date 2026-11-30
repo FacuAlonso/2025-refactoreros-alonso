@@ -35,9 +35,9 @@ CancellationCard >> name [
 	^ 'Cancellation Card'
 ]
 
-{ #category : 'accessing' }
-CancellationCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+CancellationCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
-	aGame applyCancellationTo: aTarget.
-	aGame updateLastPlayedCard: self.
+	aCardManager cancel: aTarget.
+	aCardManager updateLastPlayedCard: self
 ]

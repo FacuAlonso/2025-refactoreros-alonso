@@ -9,11 +9,8 @@ Class {
 		'shipManager',
 		'ships',
 		'board',
-		'activeCards',
-		'lastCardPlayed',
-		'nextSquare',
-		'deck',
-		'replayedEffects'
+		'cardManager',
+		'nextSquare'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -90,41 +87,13 @@ Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom
 ]
 
 { #category : 'actions' }
-Game >> applyCancellationTo: aTarget [
-
-	| aCardToBeCancelled |
-	aCardToBeCancelled := activeCards
-		                      detect: [ :aCard |
-			                      aCard name = aTarget cardName and: [
-				                      aCard ownerName = aTarget shipName ] ]
-		                      ifNone: [
-		                      Error signal:
-			                      'Targeted Card is not within active permanent cards' ].
-
-	activeCards remove: aCardToBeCancelled.
-	(replayedEffects includes: aCardToBeCancelled)
-		ifTrue: [ replayedEffects remove: aCardToBeCancelled ]
-		ifFalse: [ deck discard: aCardToBeCancelled ]
-]
-
-{ #category : 'actions' }
 Game >> applyRedoTo: aTarget from: aShip [
 
-	| aReplayedCard |
-	lastCardPlayed checkIfPresent.
-	aReplayedCard := lastCardPlayed class withoutOwner.
-	aShip checkCanPlay: aReplayedCard whenTurnOf: ships first.
-
-	aTarget shipName
-		ifEmpty: [ aReplayedCard initializeOwnedBy: aShip ]
-		ifNotEmpty: [
-			aReplayedCard
-				initializeOwnedBy: aShip
-				targetedTo: (self searchShipByName: aTarget shipName) ].
-
-	aReplayedCard playIn: self alongWith: activeCards targetedAt: aTarget.
-	aReplayedCard isPermanent ifTrue: [
-		replayedEffects add: aReplayedCard ]
+	cardManager
+		replayLastCardFrom: aShip
+		whenTurnOf: ships first
+		targetedAt: aTarget
+		in: self
 ]
 
 { #category : 'actions' }
@@ -160,21 +129,26 @@ Game >> checkIfAllowedToPlay: aShip [
 	Error signal: aShip playerName , ' must skip this turn'
 ]
 
+{ #category : 'actions' }
+Game >> doubleNextBattleRollOf: aShipName [
+
+	| aShip |
+	aShip := self searchShipByName: aShipName.
+	shipManager doubleNextBattleRollOf: aShip
+]
+
 { #category : 'initialization' }
 Game >> initializeWith: aSetOfShips on: aBoard toPlayFor: aNumberOfLaps drawingFrom: aDeck [
 
 	ships := aSetOfShips copy.
 	lapsGoal := aNumberOfLaps.
-	activeCards := OrderedCollection new.
-	replayedEffects := OrderedCollection new.
-	deck := aDeck.
+	cardManager := CardManager drawingFrom: aDeck.
 	shipManager := ShipManager
 		               withShips: ships
-		               andActiveCards: activeCards
-		               drawingFrom: deck.
+		               andCardsManagedBy: cardManager
+		               drawingFrom: aDeck.
 	board := aBoard.
-	nextSquare := EmptySquare new.
-	lastCardPlayed := NullCard new
+	nextSquare := EmptySquare new
 ]
 
 { #category : 'accessing' }
@@ -199,18 +173,10 @@ Game >> play [
 	self checkForActiveGame.
 	aShip := ships addLast: ships removeFirst.
 	self checkIfAllowedToPlay: aShip.
-	diceOutcome := board rollDiceFor: aShip with: activeCards.
+	diceOutcome := board rollDiceFor: aShip with: cardManager.
 	shipManager moveShip: aShip to: diceOutcome.
 	nextSquare := board squareAt: aShip boardPosition.
 	shipManager landShip: aShip atSquare: nextSquare on: board
-]
-
-{ #category : 'actions' }
-Game >> playCard: aCard from: aShip targetedAt: aTarget [
-
-	aCard playIn: self alongWith: activeCards targetedAt: aTarget.
-	aShip removeCard: aCard.
-	aCard isPermanent ifFalse: [ deck discard: aCard ]
 ]
 
 { #category : 'accessing' }
@@ -283,7 +249,11 @@ Game >> throw: aCardName from: aShipName [
 
 	aCard := aShip throw: aCardName whenTurnOf: (ships at: 1).
 
-	self playCard: aCard from: aShip targetedAt: (Target ship: '')
+	cardManager
+		play: aCard
+		from: aShip
+		in: self
+		targetedAt: (Target ship: '')
 ]
 
 { #category : 'actions' }
@@ -298,13 +268,11 @@ Game >> throw: aCardName from: aShipName to: aTarget [
 		         whenTurnOf: (ships at: 1)
 		         to: aTargetShip.
 
-	self playCard: aCard from: aShip targetedAt: aTarget
-]
-
-{ #category : 'actions' }
-Game >> updateLastPlayedCard: aCard [
-
-	lastCardPlayed := aCard
+	cardManager
+		play: aCard
+		from: aShip
+		in: self
+		targetedAt: aTarget
 ]
 
 { #category : 'accessing' }
@@ -314,12 +282,4 @@ Game >> winner [
 		Error signal: 'The game is still being played' ].
 
 	^ ((self rank: ships) at: 1) playerName
-]
-
-{ #category : 'actions' }
-Game >> doubleNextBattleRollOf: aShipName [
-
-	| aShip |
-	aShip := self searchShipByName: aShipName.
-	shipManager doubleNextBattleRollOf: aShip
 ]

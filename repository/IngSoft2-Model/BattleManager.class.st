@@ -14,9 +14,9 @@ Class {
 }
 
 { #category : 'instance creation' }
-BattleManager class >> withActiveCards: activeCards [
+BattleManager class >> withCardsManagedBy: aCardManager [
 
-	^ self new initializeWithActiveCards: activeCards
+	^ self new initializeWithCardsManagedBy: aCardManager
 ]
 
 { #category : 'actions' }
@@ -53,9 +53,9 @@ BattleManager >> doubleNextBattleRollOf: aShip [
 ]
 
 { #category : 'initialization' }
-BattleManager >> initializeWithActiveCards: aListOfActiveCards [
+BattleManager >> initializeWithCardsManagedBy: aCardManager [
 
-	battleRoll := BattleRoll withActiveCards: aListOfActiveCards.
+	battleRoll := BattleRoll withCardsManagedBy: aCardManager.
 	pendingRolls := Dictionary new
 ]
 

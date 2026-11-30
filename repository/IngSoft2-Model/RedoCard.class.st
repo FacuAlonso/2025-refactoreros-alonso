@@ -42,8 +42,8 @@ RedoCard >> name [
 	^ 'Redo Card'
 ]
 
-{ #category : 'accessing' }
-RedoCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+{ #category : 'actions' }
+RedoCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
 	aGame applyRedoTo: aTarget from: owner
 ]

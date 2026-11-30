@@ -5,7 +5,7 @@ Class {
 	#name : 'BattleRoll',
 	#superclass : 'Object',
 	#instVars : [
-		'activeCards'
+		'cardManager'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -13,19 +13,19 @@ Class {
 }
 
 { #category : 'instance creation' }
-BattleRoll class >> withActiveCards: activeCards [
+BattleRoll class >> withCardsManagedBy: aCardManager [
 
-	^ self new initializeWithActiveCards: activeCards
+	^ self new initializeWithCardsManagedBy: aCardManager
 ]
 
 { #category : 'initialization' }
-BattleRoll >> initializeWithActiveCards: aListOfActiveCards [
+BattleRoll >> initializeWithCardsManagedBy: aCardManager [
 
-	activeCards := aListOfActiveCards
+	cardManager := aCardManager
 ]
 
 { #category : 'actions' }
 BattleRoll >> rollFor: aShip on: aBoard [
 
-	^ aBoard rollDiceFor: aShip with: activeCards
+	^ aBoard rollDiceFor: aShip with: cardManager
 ]

@@ -7,7 +7,7 @@ Class {
 	#instVars : [
 		'shipTurnSkips',
 		'gameShips',
-		'activeCards',
+		'cardManager',
 		'deck',
 		'battleManager'
 	],
@@ -17,11 +17,11 @@ Class {
 }
 
 { #category : 'initialization' }
-ShipManager class >> withShips: aShipList andActiveCards: anActiveCardsList drawingFrom: aDeck [
+ShipManager class >> withShips: aShipList andCardsManagedBy: aCardManager drawingFrom: aDeck [
 
 	^ self new
 		  initializeWithShips: aShipList
-		  andActiveCards: anActiveCardsList
+		  andCardsManagedBy: aCardManager
 		  drawingFrom: aDeck
 ]
 
@@ -82,13 +82,7 @@ ShipManager >> drawCardFor: aShip [
 { #category : 'accessing' }
 ShipManager >> getMercenariesOf: aShip [
 
-	| shipWithMercenaries |
-	shipWithMercenaries := OrderedCollection new.
-	shipWithMercenaries add: aShip.
-	activeCards do: [ :aCard |
-		aCard applyMercenaryEffectFor: aShip in: shipWithMercenaries ].
-
-	^ shipWithMercenaries
+	^ cardManager mercenariesOf: aShip
 ]
 
 { #category : 'checking' }
@@ -98,12 +92,12 @@ ShipManager >> hasTurnSkips: aShip [
 ]
 
 { #category : 'initialization' }
-ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards drawingFrom: aDeck [
+ShipManager >> initializeWithShips: aSetOfShips andCardsManagedBy: aCardManager drawingFrom: aDeck [
 
 	gameShips := aSetOfShips copy.
 	deck := aDeck.
-	battleManager := BattleManager withActiveCards: aListOfActiveCards.
-	activeCards := aListOfActiveCards.
+	battleManager := BattleManager withCardsManagedBy: aCardManager.
+	cardManager := aCardManager.
 	shipTurnSkips := Dictionary new.
 	gameShips do: [ :aShip | shipTurnSkips at: aShip put: 0 ]
 ]

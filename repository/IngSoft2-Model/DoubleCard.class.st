@@ -36,8 +36,8 @@ DoubleCard >> name [
 ]
 
 { #category : 'actions' }
-DoubleCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+DoubleCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
 	aGame doubleNextBattleRollOf: aTarget shipName.
-	aGame updateLastPlayedCard: self
+	aCardManager updateLastPlayedCard: self
 ]

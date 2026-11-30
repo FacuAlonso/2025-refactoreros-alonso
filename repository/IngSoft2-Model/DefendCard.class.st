@@ -36,8 +36,8 @@ DefendCard >> name [
 ]
 
 { #category : 'actions' }
-DefendCard >> playIn: aGame alongWith: activeCards targetedAt: aTarget [
+DefendCard >> playIn: aGame managedBy: aCardManager targetedAt: aTarget [
 
 	aGame reinforceShipWithAShield: aTarget shipName.
-	aGame updateLastPlayedCard: self
+	aCardManager updateLastPlayedCard: self
 ]
