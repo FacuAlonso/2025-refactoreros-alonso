@@ -821,7 +821,7 @@ GameTest >> testC03WhenAShipPlaysAccelerationCardAndAllShipsIncrementTheirDiceRo
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame play.
@@ -856,7 +856,7 @@ GameTest >> testC04WhenShipPlaysACardThatDoesNotHaveInHandThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 		
 	self
 		should: [ aGame throw: 'Acceleration Card' from: 'Player 1' ]
@@ -891,7 +891,7 @@ GameTest >> testC05WhenAShipPlaysAPermanentCardOutOfItsTurnThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	self
 		should: [ aGame throw: 'Acceleration Card' from: 'Player 2' ]
@@ -928,7 +928,7 @@ GameTest >> testC06WhenAShipPlaysSpeedCardAndItIncrementItsDiceRollThenValid [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 	aGame throw: 'Speed Card' from: 'Player 2' to: (Target ship: 'Player 2').
@@ -966,7 +966,7 @@ GameTest >> testC07WhenACancellationCardIsPlayedAndThePermanentCardIsDeactivated
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Speed Card' from: 'Player 1' to:(Target ship: 'Player 1').
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Speed Card').
@@ -1002,7 +1002,7 @@ GameTest >> testC08WhenACancellationCardIsPlayedAndTheTargetCardIsNotActiveThenI
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 
@@ -1042,7 +1042,7 @@ GameTest >> testC09WhenACancellationCardTargetsANonPermanentCardThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 
@@ -1081,7 +1081,7 @@ GameTest >> testC10WhenARedoCardIsPlayedAfterAPermanentCardAndHasTheSameEffectTh
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame play.
@@ -1115,7 +1115,7 @@ GameTest >> testC11WhenARedoCardIsPlayedWithoutACardPlayedPreviouslyThenItFails 
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	self
 		should: [ aGame throw: 'Redo Card' from: 'Player 1' ]
@@ -1147,10 +1147,10 @@ GameTest >> testC12WhenARedoCardIsPlayedByAShipAndItActivatesForAnotherPlayerThe
                         CancellationCard withoutOwner.
                         CancellationCard withoutOwner } asOrderedCollection.
     aGame := Game
-                 gamePlayedBy: shipNames
-                 on: aBoard
-                 toPlayFor: 2
-                 drawingFrom: aDeckOfCards.
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
     aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
     aGame play.
@@ -1190,7 +1190,7 @@ GameTest >> testC13WhenRedoCardIsPlayedByAShipAfterAPermanentCardAndItsNotTheTur
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame
 		throw: 'Speed Card'
@@ -1237,7 +1237,7 @@ GameTest >> testC14WhenARedoCardIsPlayedAfterAnInstantaneousCardAndHasTheSameEff
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame
 		throw: 'Speed Card'
@@ -1291,7 +1291,7 @@ GameTest >> testC15WhenARedoIsPlayedAfterAnotherRedoAndHasTheSameEffectThenValid
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
 	aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
@@ -1342,7 +1342,7 @@ GameTest >> testC16WhenAShipPlaysRepeatCardTargetedToItselfAndTheEffectOfTheLast
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1391,7 +1391,7 @@ GameTest >> testC17WhenAShipPlaysRepeatCardTargetedToOtherShipAndTheEffectOfTheL
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1433,7 +1433,7 @@ GameTest >> testC18WhenAShipPlaysRepeatCardOnAnEmptySquareAndTheCardHasNoEffectT
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1473,7 +1473,7 @@ GameTest >> testC19WhenARepeatCardIsPlayedBeforeAnyDiceAreRolledAndTheCardHasNoE
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame
@@ -1511,7 +1511,7 @@ GameTest >> testC20WhenAMercenaryCardIsPlayedAndTheMercenaryHelpsTheShipInBattle
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1'  to: (Target ship: 'Player 3').
 	aGame play.
@@ -1548,7 +1548,7 @@ GameTest >> testC21WhenAShipLandsOnTheSameSquareAsItsMercenaryAndDontBattleThenV
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 	aGame throw: 'Mercenary Card' from: 'Player 2' to: (Target ship: 'Player 1').
@@ -1583,7 +1583,7 @@ GameTest >> testC22WhenAMercenaryLandsOnTheSameSquareAsItsHirererAndDontBattleTh
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 		
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame play.
@@ -1620,7 +1620,7 @@ GameTest >> testC23WhenAMercenaryBattlesAndTheHirererDoesNotHelpThenValid [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame play.
@@ -1661,7 +1661,7 @@ GameTest >> testC24WhenAShipHiresMoreThanOneMercenaryAndTheyHelpInBattleThenVali
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
@@ -1702,7 +1702,7 @@ GameTest >> testC25WhenAShipWithMercenariesLosesABattleAndAllBreakAShieldThenVal
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
@@ -1743,7 +1743,7 @@ GameTest >> testC26WhenAShipHiresAMercenaryAndItHasAlreadyBeenHiredThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
 	aGame play.
@@ -1814,7 +1814,7 @@ GameTest >> testC28WhenShipsBattleAndAPlayedAccelerationCardIncreasesTheDiceThro
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1'  to: (Target ship: 'Player 3').
 	aGame throw: 'Acceleration Card' from: 'Player 1'. 
@@ -1861,7 +1861,7 @@ GameTest >> testC29WhenARedoCardIsPlayedAfterARepeatCardAndTheLastSquareGetsRetr
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1903,7 +1903,7 @@ GameTest >> testC30WhenACancellationCardIsPlayedAndTheAccelerationCardIsDeactiva
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Acceleration Card').
@@ -1939,7 +1939,7 @@ GameTest >> testC31WhenACancellationCardIsPlayedForAMercenaryAndTheMercenaryNoLo
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship:'Player 2').
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Mercenary Card').
@@ -1978,7 +1978,7 @@ GameTest >> testC32WhenAShipUsesRedoCardAfterAMercenaryCardAndTwoShipsHelpInBatt
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Redo Card' from: 'Player 1' to: (Target ship: 'Player 3').

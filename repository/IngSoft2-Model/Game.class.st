@@ -93,8 +93,8 @@ Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom
 
 	1 to: shipNames size do: [ :i |
 		cards := OrderedCollection new.
-		cards add: aDeckOfCards removeFirst.
-		cards add: aDeckOfCards removeFirst.
+		cards add: aDeckOfCards draw.
+		cards add: aDeckOfCards draw.
 		ships add: (Ship
 				 for: (shipNames at: i)
 				 startingAt:
