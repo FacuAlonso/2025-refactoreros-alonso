@@ -11,12 +11,22 @@ Class {
 		'board',
 		'activeCards',
 		'lastCardPlayed',
-		'nextSquare'
+		'nextSquare',
+		'deck',
+		'replayedEffects'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
 	#tag : 'Game'
 }
+
+{ #category : 'validation' }
+Game class >> checkValidDeck: aDeck forShips: shipNames [
+
+	aDeck numberOfRemainingCards < (shipNames size * 2) ifTrue: [
+		Error signal:
+			'The deck does not have enough cards for the game to start (At least two cards per ship are required)' ]
+]
 
 { #category : 'validation' }
 Game class >> checkValidLapCount: aNumberOfLaps [
@@ -41,15 +51,15 @@ Game class >> checkValidShipNames: shipNames [
 ]
 
 { #category : 'initialization' }
-Game class >> createShipsNamed: shipNames on: squareCount drawingFrom: allCards [
+Game class >> createShipsNamed: shipNames on: squareCount drawingFrom: aDeck [
 
 	| ships cards |
 	ships := OrderedCollection new.
 
 	1 to: shipNames size do: [ :i |
 		cards := OrderedCollection new.
-		cards add: allCards atRandom.
-		cards add: allCards atRandom.
+		cards add: aDeck draw.
+		cards add: aDeck draw.
 
 		ships add: (Ship
 				 for: (shipNames at: i)
@@ -59,79 +69,61 @@ Game class >> createShipsNamed: shipNames on: squareCount drawingFrom: allCards 
 	^ ships
 ]
 
-{ #category : 'initialization' }
-Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal [
+{ #category : 'instance creation' }
+Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom: aDeck [
 
-	| ships allCards |
+	| ships |
 	self checkValidShipNames: shipNames.
 	self checkValidLapCount: aLapGoal.
+	self checkValidDeck: aDeck forShips: shipNames.
 
-	allCards := {
-		            SpeedCard new.
-		            MercenaryCard new.
-		            AccelerationCard new.
-		            CancellationCard new.
-		            RedoCard new.
-		            RepeatCard new }.
 	ships := self
 		         createShipsNamed: shipNames
 		         on: aBoard numberOfSquares
-		         drawingFrom: allCards.
+		         drawingFrom: aDeck.
 
-
-	^ self new initializeWith: ships on: aBoard toPlayFor: aLapGoal
-]
-
-{ #category : 'initialization' }
-Game class >> gamePlayedBy: shipNames on: aBoard toPlayFor: aLapGoal drawingFrom: aDeckOfCards [
-
-	| ships cards |
-	self checkValidShipNames: shipNames.
-	self checkValidLapCount: aLapGoal.
-
-	ships := OrderedCollection new.
-
-	1 to: shipNames size do: [ :i |
-		cards := OrderedCollection new.
-		cards add: aDeckOfCards removeFirst.
-		cards add: aDeckOfCards removeFirst.
-		ships add: (Ship
-				 for: (shipNames at: i)
-				 startingAt:
-				 (Position atStartOfLapWithSquareNumbers: aBoard numberOfSquares)
-				 shieldedWith: 3
-				 holding: cards) ].
-
-	^ self new initializeWith: ships on: aBoard toPlayFor: aLapGoal
+	^ self new
+		  initializeWith: ships
+		  on: aBoard
+		  toPlayFor: aLapGoal
+		  drawingFrom: aDeck
 ]
 
 { #category : 'actions' }
 Game >> applyCancellationTo: aTarget [
 
 	| cardToBeCancelled |
-	
 	cardToBeCancelled := activeCards
-		detect: [ :aCard |
-			aCard name = aTarget cardName and:
-			[ aCard ownerName = aTarget shipName ] ]
-		ifNone: [
-			Error signal: 'Targeted Card is not within active permanent cards' ].
+		                     detect: [ :aCard |
+			                     aCard name = aTarget cardName and: [
+				                     aCard ownerName = aTarget shipName ] ]
+		                     ifNone: [
+		                     Error signal:
+			                     'Targeted Card is not within active permanent cards' ].
 
-	activeCards remove: cardToBeCancelled
+	activeCards remove: cardToBeCancelled.
+	(replayedEffects includes: cardToBeCancelled)
+		ifTrue: [ replayedEffects remove: cardToBeCancelled ]
+		ifFalse: [ deck discard: cardToBeCancelled ]
 ]
 
 { #category : 'actions' }
 Game >> applyRedoTo: aTarget from: aShip [
 
+	| replayedCard |
 	lastCardPlayed checkIfPresent.
-
-
-	aShip drawCard: lastCardPlayed class withoutOwner.
+	replayedCard := lastCardPlayed class withoutOwner.
+	aShip checkCanPlay: replayedCard whenTurnOf: ships first.
 
 	aTarget shipName
-		ifEmpty: [ self throw: lastCardPlayed name from: aShip playerName ]
+		ifEmpty: [ replayedCard initializeOwnedBy: aShip ]
 		ifNotEmpty: [
-		self throw: lastCardPlayed name from: aShip playerName to: aTarget ]
+			replayedCard
+				initializeOwnedBy: aShip
+				targetedTo: (self searchShipByName: aTarget shipName) ].
+
+	replayedCard playIn: self alongWith: activeCards targetedAt: aTarget.
+	replayedCard isPermanent ifTrue: [ replayedEffects add: replayedCard ]
 ]
 
 { #category : 'actions' }
@@ -168,15 +160,20 @@ Game >> checkIfAllowedToPlay: aShip [
 ]
 
 { #category : 'initialization' }
-Game >> initializeWith: aSetOfships on: aBoard toPlayFor: aNumberOfLaps [
+Game >> initializeWith: aSetOfShips on: aBoard toPlayFor: aNumberOfLaps drawingFrom: aDeck [
 
-	ships := aSetOfships deepCopy.
+	ships := aSetOfShips copy.
 	lapsGoal := aNumberOfLaps.
 	activeCards := OrderedCollection new.
-	shipManager := ShipManager withShips: ships andActiveCards: activeCards.
-	board := aBoard.	
+	replayedEffects := OrderedCollection new.
+	deck := aDeck.
+	shipManager := ShipManager
+		               withShips: ships
+		               andActiveCards: activeCards
+		               drawingFrom: deck.
+	board := aBoard.
 	nextSquare := EmptySquare new.
-	lastCardPlayed := NullCard new.
+	lastCardPlayed := NullCard new
 ]
 
 { #category : 'accessing' }
@@ -205,6 +202,14 @@ Game >> play [
 	shipManager moveShip: aShip to: diceOutcome.
 	nextSquare := board squareAt: aShip boardPosition.
 	shipManager landShip: aShip atSquare: nextSquare on: board
+]
+
+{ #category : 'actions' }
+Game >> playCard: aCard from: aShip targetedAt: aTarget [
+
+	aCard playIn: self alongWith: activeCards targetedAt: aTarget.
+	aShip removeCard: aCard.
+	aCard isPermanent ifFalse: [ deck discard: aCard ]
 ]
 
 { #category : 'accessing' }
@@ -269,10 +274,7 @@ Game >> throw: aCardName from: aShipName [
 
 	card := queriedShip throw: aCardName whenTurnOf: (ships at: 1).
 
-	card
-		playIn: self
-		alongWith: activeCards
-		targetedAt: (Target ship: '')
+	self playCard: card from: queriedShip targetedAt: (Target ship: '')
 ]
 
 { #category : 'actions' }
@@ -287,7 +289,7 @@ Game >> throw: aCardName from: aShipName to: aTarget [
 		        whenTurnOf: (ships at: 1)
 		        to: queriedTargetShip.
 
-	card playIn: self alongWith: activeCards targetedAt: aTarget
+	self playCard: card from: queriedShip targetedAt: aTarget
 ]
 
 { #category : 'actions' }

@@ -7,7 +7,8 @@ Class {
 	#instVars : [
 		'shipTurnSkips',
 		'gameShips',
-		'activeCards'
+		'activeCards',
+		'deck'
 	],
 	#category : 'IngSoft2-Model-Game',
 	#package : 'IngSoft2-Model',
@@ -15,11 +16,12 @@ Class {
 }
 
 { #category : 'initialization' }
-ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList [
+ShipManager class >> withShips: aShipList andActiveCards: aActiveCardsList drawingFrom: aDeck [
 
 	^ self new
 		  initializeWithShips: aShipList
 		  andActiveCards: aActiveCardsList
+		  drawingFrom: aDeck
 ]
 
 { #category : 'actions' }
@@ -79,6 +81,12 @@ ShipManager >> consumeTurnSkip: aShip [
 	shipTurnSkips at: aShip put: currentTurnSkips - 1
 ]
 
+{ #category : 'actions' }
+ShipManager >> drawCardFor: aShip [
+
+	deck canDraw ifTrue: [ aShip drawCard: deck draw ]
+]
+
 { #category : 'accessing' }
 ShipManager >> getMercenariesOf: aShip [
 
@@ -98,9 +106,10 @@ ShipManager >> hasTurnSkips: aShip [
 ]
 
 { #category : 'initialization' }
-ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards [
+ShipManager >> initializeWithShips: aSetOfShips andActiveCards: aListOfActiveCards drawingFrom: aDeck [
 
 	gameShips := aSetOfShips copy.
+	deck := aDeck.
 	activeCards := aListOfActiveCards.
 	shipTurnSkips := Dictionary new.
 	gameShips do: [ :aShip | shipTurnSkips at: aShip put: 0 ]

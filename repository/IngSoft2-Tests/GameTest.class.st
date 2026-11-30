@@ -6,6 +6,16 @@ Class {
 	#tag : 'gameTest'
 }
 
+{ #category : 'helpers' }
+GameTest >> deckForInitialDealOf: shipNames [
+
+	| initialCards |
+	initialCards := (1 to: shipNames size * 2) collect: [ :index |
+		                DummyCard new ].
+
+	^ Deck withCards: initialCards
+]
+
 { #category : 'failure tests' }
 GameTest >> should: anErrorBlock raise: errorClass withMessageText: errorMessage [
 
@@ -19,7 +29,7 @@ GameTest >> should: anErrorBlock raise: errorClass withMessageText: errorMessage
 { #category : 'tests' }
 GameTest >> testA01WhenAShipReachesTheGoalAndWinsThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard |
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 10 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -30,18 +40,24 @@ GameTest >> testA01WhenAShipReachesTheGoalAndWinsThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-	
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
-	
+
 	self assert: aGame winner equals: 'Player 1'
 ]
 
 { #category : 'tests' }
 GameTest >> testA02WhenAShipReachesTheGoalButTheOtherShipIsTheWinnerThenInvalid [
 
-	| aGame dice squareGenerator shipNames aBoard|
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 4 10 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -50,21 +66,27 @@ GameTest >> testA02WhenAShipReachesTheGoalButTheOtherShipIsTheWinnerThenInvalid 
 		          anAmountOf: 10
 		          withTotalDistanceOf: (Parsec amount: 50)
 		          toBePlayedOnRolling: dice.
-		
-	shipNames := #( 'Player 2' 'Player 1').
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-		
+	shipNames := #( 'Player 2' 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
+
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
 	aGame play.
-	
+
 	self deny: aGame winner equals: 'Player 2'
 ]
 
 { #category : 'tests' }
 GameTest >> testA03WhenAShipSurpassesTheGoalYetItsPositionIsNotGreaterThanBoardLimitThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard aBoardSize|
+	| aGame dice squareGenerator shipNames aBoard aBoardSize aDeck |
 	aBoardSize := 10.
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 15 )).
@@ -74,20 +96,26 @@ GameTest >> testA03WhenAShipSurpassesTheGoalYetItsPositionIsNotGreaterThanBoardL
 		          anAmountOf: aBoardSize
 		          withTotalDistanceOf: (Parsec amount: 50)
 		          toBePlayedOnRolling: dice.
-		
-	shipNames := #( 'Player 1').
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-		
+	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
+
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
-	
-	self assert: (aGame positionOf: 'Player 1') < aBoardSize 
+
+	self assert: (aGame positionOf: 'Player 1') < aBoardSize
 ]
 
 { #category : 'tests' }
 GameTest >> testA04WhenAGameIsAskedForPositionOfInexistingShipThenFails [
 
-	| aGame dice squareGenerator shipNames aBoard|
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 3 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -96,11 +124,17 @@ GameTest >> testA04WhenAGameIsAskedForPositionOfInexistingShipThenFails [
 		          anAmountOf: 10
 		          withTotalDistanceOf: (Parsec amount: 50)
 		          toBePlayedOnRolling: dice.
-		
-	shipNames := #( 'Player 1').
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-		
+	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
+
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
 
 	self
@@ -125,7 +159,12 @@ GameTest >> testA05WhenBoardGameIsCreatedWithDuplicatedShipNamesThenFails [
 	shipNames := #( 'Player 1' 'Player 1' ).
 
 	self
-		should: [ Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1 ]
+		should: [
+			Game
+				gamePlayedBy: shipNames
+				on: aBoard
+				toPlayFor: 1
+				drawingFrom: Deck withNoCards ]
 		raise: Error
 		withMessageText: 'Player 1 listed more than once'
 ]
@@ -146,7 +185,12 @@ GameTest >> testA06WhenAGameIsCreatedWithNoShipsThenFails [
 	shipNames := #(  ).
 
 	self
-		should: [ Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1 ]
+		should: [
+			Game
+				gamePlayedBy: shipNames
+				on: aBoard
+				toPlayFor: 1
+				drawingFrom: Deck withNoCards ]
 		raise: Error
 		withMessageText: 'At least one ship is required'
 ]
@@ -191,7 +235,7 @@ GameTest >> testA08WhenBoardIsCreatedWithLessThanTwoSquaresThenFails [
 { #category : 'tests' }
 GameTest >> testA09WhenAShipWinsAndGameFinishesThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard |
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 10 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -202,9 +246,15 @@ GameTest >> testA09WhenAShipWinsAndGameFinishesThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-	
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
 
 	self assert: aGame isGameFinished
@@ -213,7 +263,7 @@ GameTest >> testA09WhenAShipWinsAndGameFinishesThenValid [
 { #category : 'tests' }
 GameTest >> testB01WhenLapsGoalIsNotReachedAndGameIsFinishedThenInvalid [
 
-	| aGame dice squareGenerator shipNames aBoard |
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 10 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -224,18 +274,24 @@ GameTest >> testB01WhenLapsGoalIsNotReachedAndGameIsFinishedThenInvalid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 3.
-	
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
 	aGame play.
 
-	self deny: aGame isGameFinished 
+	self deny: aGame isGameFinished
 ]
 
 { #category : 'tests' }
 GameTest >> testB02WhenShipsLandsPastSquareCountAndLapsIncreasesThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard |
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 10 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -246,9 +302,15 @@ GameTest >> testB02WhenShipsLandsPastSquareCountAndLapsIncreasesThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 3.
-	
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
 	aGame play.
 
 	self assert: (aGame lapCountOf: (shipNames at: 1)) equals: 1
@@ -257,7 +319,7 @@ GameTest >> testB02WhenShipsLandsPastSquareCountAndLapsIncreasesThenValid [
 { #category : 'tests' }
 GameTest >> testB03WhenAShipLandsPastLapLimitAndItsPositionCirclesBackThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard |
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 15 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -268,9 +330,15 @@ GameTest >> testB03WhenAShipLandsPastLapLimitAndItsPositionCirclesBackThenValid 
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 3.
-	
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
 	aGame play.
 
 	self assert: (aGame positionOf: (shipNames at: 1)) equals: 6
@@ -292,7 +360,12 @@ GameTest >> testB04WhenBoardIsCreatedWithInvalidLapCountThenFails [
 	shipNames := #( 'Player 1' ).
 
 	self
-		should: [ Game gamePlayedBy: shipNames on: aBoard toPlayFor: 0 ]
+		should: [
+			Game
+				gamePlayedBy: shipNames
+				on: aBoard
+				toPlayFor: 0
+				drawingFrom: Deck withNoCards ]
 		raise: Error
 		withMessageText: 'Lap count must be equal or higher than 1'
 ]
@@ -300,7 +373,7 @@ GameTest >> testB04WhenBoardIsCreatedWithInvalidLapCountThenFails [
 { #category : 'tests' }
 GameTest >> testB05WhenAShipIsBehindAnotherOneAndItIsRankedAsSecondThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard|
+	| aGame dice squareGenerator shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 4 )).
 	squareGenerator := SquareGenerator withOnlyEmptySquares.
@@ -309,11 +382,17 @@ GameTest >> testB05WhenAShipIsBehindAnotherOneAndItIsRankedAsSecondThenValid [
 		          anAmountOf: 10
 		          withTotalDistanceOf: (Parsec amount: 50)
 		          toBePlayedOnRolling: dice.
-		
-	shipNames := #( 'Player 1' 'Player 2').
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-		
+	shipNames := #( 'Player 1' 'Player 2' ).
+	aDeck := self deckForInitialDealOf: shipNames.
+
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
 	aGame play.
 	aGame play.
 
@@ -323,7 +402,7 @@ GameTest >> testB05WhenAShipIsBehindAnotherOneAndItIsRankedAsSecondThenValid [
 { #category : 'tests' }
 GameTest >> testB06WhenAShipLandsOnAtomicBombAndAllShipsGoBackToFirstSquareThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 4 3 )).
 	aSetOfSquares := {
@@ -339,8 +418,14 @@ GameTest >> testB06WhenAShipLandsOnAtomicBombAndAllShipsGoBackToFirstSquareThenV
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -352,7 +437,7 @@ GameTest >> testB06WhenAShipLandsOnAtomicBombAndAllShipsGoBackToFirstSquareThenV
 { #category : 'tests' }
 GameTest >> testB07WhenAShipLandsOnAtomicBombAndAllShipsLoseAShieldThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 4 3 )).
 	aSetOfSquares := {
@@ -369,8 +454,14 @@ GameTest >> testB07WhenAShipLandsOnAtomicBombAndAllShipsLoseAShieldThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -382,7 +473,7 @@ GameTest >> testB07WhenAShipLandsOnAtomicBombAndAllShipsLoseAShieldThenValid [
 { #category : 'tests' }
 GameTest >> testB08WhenAShipLandsOnBlackHoleAndGoesBack4SquaresThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 5 )).
 	aSetOfSquares := {
@@ -400,8 +491,14 @@ GameTest >> testB08WhenAShipLandsOnBlackHoleAndGoesBack4SquaresThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 
@@ -411,7 +508,7 @@ GameTest >> testB08WhenAShipLandsOnBlackHoleAndGoesBack4SquaresThenValid [
 { #category : 'tests' }
 GameTest >> testB09WhenAShipLandsOnHyperSpaceJumpAndAdvances4SquaresThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 )).
 	aSetOfSquares := {
@@ -429,8 +526,14 @@ GameTest >> testB09WhenAShipLandsOnHyperSpaceJumpAndAdvances4SquaresThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 
@@ -440,7 +543,7 @@ GameTest >> testB09WhenAShipLandsOnHyperSpaceJumpAndAdvances4SquaresThenValid [
 { #category : 'tests' }
 GameTest >> testB10WhenAShipLandsOnHyperSpaceJumpAndLoseAShieldThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 )).
 	aSetOfSquares := {
@@ -458,8 +561,14 @@ GameTest >> testB10WhenAShipLandsOnHyperSpaceJumpAndLoseAShieldThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 
@@ -469,7 +578,7 @@ GameTest >> testB10WhenAShipLandsOnHyperSpaceJumpAndLoseAShieldThenValid [
 { #category : 'tests' }
 GameTest >> testB11WhenAShipLandsOnMoonWalkAndShipStaysInPositionButOtherShipsGoBackThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 4 3 )).
 	aSetOfSquares := {
@@ -487,8 +596,14 @@ GameTest >> testB11WhenAShipLandsOnMoonWalkAndShipStaysInPositionButOtherShipsGo
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -497,13 +612,12 @@ GameTest >> testB11WhenAShipLandsOnMoonWalkAndShipStaysInPositionButOtherShipsGo
 	self assert: (aGame positionOf: 'Player 1') equals: 1.
 	self assert: (aGame positionOf: 'Player 2') equals: 3.
 	self assert: (aGame positionOf: 'Player 3') equals: 4
-	
 ]
 
 { #category : 'tests' }
 GameTest >> testB12WhenAShipLandsOnWormHoleEntranceAndLandsOnExitThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 )).
 	aSetOfSquares := {
@@ -520,8 +634,14 @@ GameTest >> testB12WhenAShipLandsOnWormHoleEntranceAndLandsOnExitThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 
@@ -531,7 +651,7 @@ GameTest >> testB12WhenAShipLandsOnWormHoleEntranceAndLandsOnExitThenValid [
 { #category : 'tests' }
 GameTest >> testB13WhenAShipLandsOnWormHoleExitAndLandsOnEntranceThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 4 )).
 	aSetOfSquares := {
@@ -548,8 +668,14 @@ GameTest >> testB13WhenAShipLandsOnWormHoleExitAndLandsOnEntranceThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 
@@ -559,7 +685,7 @@ GameTest >> testB13WhenAShipLandsOnWormHoleExitAndLandsOnEntranceThenValid [
 { #category : 'tests' }
 GameTest >> testB14WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndOnlyLoserGoesBackToLapStartThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 2 20 8 )).
 	aSetOfSquares := {
@@ -573,8 +699,14 @@ GameTest >> testB14WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndOnlyLo
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -586,7 +718,7 @@ GameTest >> testB14WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndOnlyLo
 { #category : 'tests' }
 GameTest >> testB15WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndLoserGetsAShieldBrokenThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 2 20 8 )).
 	aSetOfSquares := {
@@ -600,8 +732,14 @@ GameTest >> testB15WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndLoserG
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -613,10 +751,9 @@ GameTest >> testB15WhenAShipLandsOnASquareWithAnotherShipThenTheyBattleAndLoserG
 { #category : 'tests' }
 GameTest >> testB16WhenAShipThatJustLostOneShieldDecidesToSkipItsTurnAndShieldsGetRechargedThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
-	dice add:
-		(LoadedDie withSetNumbers: #( 2 2 20 18 )).
+	dice add: (LoadedDie withSetNumbers: #( 2 2 20 18 )).
 	aSetOfSquares := {
 		                 EmptySquare new.
 		                 EmptySquare new.
@@ -628,8 +765,14 @@ GameTest >> testB16WhenAShipThatJustLostOneShieldDecidesToSkipItsTurnAndShieldsG
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 4.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 4
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -641,12 +784,15 @@ GameTest >> testB16WhenAShipThatJustLostOneShieldDecidesToSkipItsTurnAndShieldsG
 { #category : 'tests' }
 GameTest >> testB17WhenAShipLandsOnHyperJumpAndAdvancesAccordingToParsecsRewardsThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 1 1 )).
 	aSetOfSquares := {
 		                 EmptySquare new.
-		                 (HyperJumpSquare withRewards: { LightYear amount: 18 . LightYear amount: 12 . LightYear amount: 6 }).
+		                 (HyperJumpSquare withRewards: {
+				                  (LightYear amount: 18).
+				                  (LightYear amount: 12).
+				                  (LightYear amount: 6) }).
 		                 EmptySquare new.
 		                 EmptySquare new.
 		                 EmptySquare new.
@@ -658,8 +804,14 @@ GameTest >> testB17WhenAShipLandsOnHyperJumpAndAdvancesAccordingToParsecsRewards
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -673,13 +825,16 @@ GameTest >> testB17WhenAShipLandsOnHyperJumpAndAdvancesAccordingToParsecsRewards
 { #category : 'tests' }
 GameTest >> testB18WhenAShipLandsOnExhaustedHyperJumpAndAdvancesAccordingToRecycledParsecsRewardsThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 1 1 1 3 )).
-	
+
 	aSetOfSquares := {
 		                 EmptySquare new.
-		                 (HyperJumpSquare withRewards: { LightYear amount: 22 . LightYear amount: 18 . LightYear amount: 12 }).
+		                 (HyperJumpSquare withRewards: {
+				                  (LightYear amount: 22).
+				                  (LightYear amount: 18).
+				                  (LightYear amount: 12) }).
 		                 EmptySquare new.
 		                 EmptySquare new.
 		                 EmptySquare new.
@@ -691,8 +846,14 @@ GameTest >> testB18WhenAShipLandsOnExhaustedHyperJumpAndAdvancesAccordingToRecyc
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	5 timesRepeat: [ aGame play ].
 
@@ -718,7 +879,9 @@ GameTest >> testB19WhenAShipLosesAllShieldsAndtSkipsTwoTurnsAndRechargesThenVali
 	aGame := Game
 		         gamePlayedBy: #( 'Player 1' 'Player 2' )
 		         on: aBoard
-		         toPlayFor: 2.
+		         toPlayFor: 2
+		         drawingFrom:
+		         (self deckForInitialDealOf: #( 'Player 1' 'Player 2' )).
 
 	5 timesRepeat: [ aGame play ].
 
@@ -751,7 +914,7 @@ GameTest >> testB19WhenAShipLosesAllShieldsAndtSkipsTwoTurnsAndRechargesThenVali
 { #category : 'tests' }
 GameTest >> testC01WhenShipIsCreatedWithTwoCardsThenValid [
 
-	| aGame dice squareGenerator shipNames aBoard aBoardSize|
+	| aGame dice squareGenerator shipNames aBoard aBoardSize aDeck |
 	aBoardSize := 10.
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #(  )).
@@ -761,18 +924,24 @@ GameTest >> testC01WhenShipIsCreatedWithTwoCardsThenValid [
 		          anAmountOf: aBoardSize
 		          withTotalDistanceOf: (Parsec amount: 50)
 		          toBePlayedOnRolling: dice.
-		
-	shipNames := #( 'Player 1' ).
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 1.
-	
-	self assert: (aGame cardsInHandOf: 'Player 1' ) size equals: 2
+	shipNames := #( 'Player 1' ).
+	aDeck := self deckForInitialDealOf: shipNames.
+
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 1
+		         drawingFrom: aDeck.
+
+	self assert: (aGame cardsInHandOf: 'Player 1') size equals: 2
 ]
 
 { #category : 'tests' }
 GameTest >> testC02WhenShipLandsOnDrawCardSquareAndObtainsANewCardThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 2 )).
 	aSetOfSquares := {
@@ -787,8 +956,17 @@ GameTest >> testC02WhenShipLandsOnDrawCardSquareAndObtainsANewCardThenValid [
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' ).
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         SpeedCard new.
+			         AccelerationCard new }.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 	aGame play.
 
 	self assert: (aGame cardsInHandOf: 'Player 1') size equals: 3
@@ -821,7 +999,7 @@ GameTest >> testC03WhenAShipPlaysAccelerationCardAndAllShipsIncrementTheirDiceRo
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame play.
@@ -856,7 +1034,7 @@ GameTest >> testC04WhenShipPlaysACardThatDoesNotHaveInHandThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 		
 	self
 		should: [ aGame throw: 'Acceleration Card' from: 'Player 1' ]
@@ -891,7 +1069,7 @@ GameTest >> testC05WhenAShipPlaysAPermanentCardOutOfItsTurnThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	self
 		should: [ aGame throw: 'Acceleration Card' from: 'Player 2' ]
@@ -928,7 +1106,7 @@ GameTest >> testC06WhenAShipPlaysSpeedCardAndItIncrementItsDiceRollThenValid [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 	aGame throw: 'Speed Card' from: 'Player 2' to: (Target ship: 'Player 2').
@@ -966,7 +1144,7 @@ GameTest >> testC07WhenACancellationCardIsPlayedAndThePermanentCardIsDeactivated
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Speed Card' from: 'Player 1' to:(Target ship: 'Player 1').
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Speed Card').
@@ -1002,7 +1180,7 @@ GameTest >> testC08WhenACancellationCardIsPlayedAndTheTargetCardIsNotActiveThenI
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 
@@ -1042,7 +1220,7 @@ GameTest >> testC09WhenACancellationCardTargetsANonPermanentCardThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 
@@ -1081,7 +1259,7 @@ GameTest >> testC10WhenARedoCardIsPlayedAfterAPermanentCardAndHasTheSameEffectTh
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame play.
@@ -1115,7 +1293,7 @@ GameTest >> testC11WhenARedoCardIsPlayedWithoutACardPlayedPreviouslyThenItFails 
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	self
 		should: [ aGame throw: 'Redo Card' from: 'Player 1' ]
@@ -1147,10 +1325,10 @@ GameTest >> testC12WhenARedoCardIsPlayedByAShipAndItActivatesForAnotherPlayerThe
                         CancellationCard withoutOwner.
                         CancellationCard withoutOwner } asOrderedCollection.
     aGame := Game
-                 gamePlayedBy: shipNames
-                 on: aBoard
-                 toPlayFor: 2
-                 drawingFrom: aDeckOfCards.
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
     aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
     aGame play.
@@ -1190,7 +1368,7 @@ GameTest >> testC13WhenRedoCardIsPlayedByAShipAfterAPermanentCardAndItsNotTheTur
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame
 		throw: 'Speed Card'
@@ -1237,7 +1415,7 @@ GameTest >> testC14WhenARedoCardIsPlayedAfterAnInstantaneousCardAndHasTheSameEff
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame
 		throw: 'Speed Card'
@@ -1291,7 +1469,7 @@ GameTest >> testC15WhenARedoIsPlayedAfterAnotherRedoAndHasTheSameEffectThenValid
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
 	aGame throw: 'Speed Card' from: 'Player 1' to: (Target ship: 'Player 1').
@@ -1342,7 +1520,7 @@ GameTest >> testC16WhenAShipPlaysRepeatCardTargetedToItselfAndTheEffectOfTheLast
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1391,7 +1569,7 @@ GameTest >> testC17WhenAShipPlaysRepeatCardTargetedToOtherShipAndTheEffectOfTheL
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1433,7 +1611,7 @@ GameTest >> testC18WhenAShipPlaysRepeatCardOnAnEmptySquareAndTheCardHasNoEffectT
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1473,7 +1651,7 @@ GameTest >> testC19WhenARepeatCardIsPlayedBeforeAnyDiceAreRolledAndTheCardHasNoE
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame
@@ -1511,7 +1689,7 @@ GameTest >> testC20WhenAMercenaryCardIsPlayedAndTheMercenaryHelpsTheShipInBattle
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1'  to: (Target ship: 'Player 3').
 	aGame play.
@@ -1548,7 +1726,7 @@ GameTest >> testC21WhenAShipLandsOnTheSameSquareAsItsMercenaryAndDontBattleThenV
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame play.
 	aGame throw: 'Mercenary Card' from: 'Player 2' to: (Target ship: 'Player 1').
@@ -1583,7 +1761,7 @@ GameTest >> testC22WhenAMercenaryLandsOnTheSameSquareAsItsHirererAndDontBattleTh
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 		
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame play.
@@ -1620,7 +1798,7 @@ GameTest >> testC23WhenAMercenaryBattlesAndTheHirererDoesNotHelpThenValid [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame play.
@@ -1661,7 +1839,7 @@ GameTest >> testC24WhenAShipHiresMoreThanOneMercenaryAndTheyHelpInBattleThenVali
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
@@ -1702,7 +1880,7 @@ GameTest >> testC25WhenAShipWithMercenariesLosesABattleAndAllBreakAShieldThenVal
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
@@ -1743,7 +1921,7 @@ GameTest >> testC26WhenAShipHiresAMercenaryAndItHasAlreadyBeenHiredThenItFails [
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 3').
 	aGame play.
@@ -1757,13 +1935,16 @@ GameTest >> testC26WhenAShipHiresAMercenaryAndItHasAlreadyBeenHiredThenItFails [
 { #category : 'tests' }
 GameTest >> testC27WhenAShipLandsOnHyperJumpAndAdvancesAccordingToLightYearRewardsThenValid [
 
-	| aGame dice aSetOfSquares shipNames aBoard |
+	| aGame dice aSetOfSquares shipNames aBoard aDeck |
 	dice := OrderedCollection new.
 	dice add: (LoadedDie withSetNumbers: #( 1 1 1 )).
 
 	aSetOfSquares := {
 		                 EmptySquare new.
-		                 (HyperJumpSquare withRewards: { LightYear amount: 18 . LightYear amount: 12 . LightYear amount: 6 }).
+		                 (HyperJumpSquare withRewards: {
+				                  (LightYear amount: 18).
+				                  (LightYear amount: 12).
+				                  (LightYear amount: 6) }).
 		                 EmptySquare new.
 		                 EmptySquare new.
 		                 EmptySquare new.
@@ -1775,8 +1956,14 @@ GameTest >> testC27WhenAShipLandsOnHyperJumpAndAdvancesAccordingToLightYearRewar
 		          toBePlayedOnRolling: dice.
 
 	shipNames := #( 'Player 1' 'Player 2' 'Player 3' ).
+	aDeck := self deckForInitialDealOf: shipNames.
 
-	aGame := Game gamePlayedBy: shipNames on: aBoard toPlayFor: 2.
+
+	aGame := Game
+		         gamePlayedBy: shipNames
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
 
 	aGame play.
 	aGame play.
@@ -1814,7 +2001,7 @@ GameTest >> testC28WhenShipsBattleAndAPlayedAccelerationCardIncreasesTheDiceThro
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1'  to: (Target ship: 'Player 3').
 	aGame throw: 'Acceleration Card' from: 'Player 1'. 
@@ -1861,7 +2048,7 @@ GameTest >> testC29WhenARedoCardIsPlayedAfterARepeatCardAndTheLastSquareGetsRetr
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 
 	aGame play.
@@ -1903,7 +2090,7 @@ GameTest >> testC30WhenACancellationCardIsPlayedAndTheAccelerationCardIsDeactiva
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Acceleration Card' from: 'Player 1'.
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Acceleration Card').
@@ -1939,7 +2126,7 @@ GameTest >> testC31WhenACancellationCardIsPlayedForAMercenaryAndTheMercenaryNoLo
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship:'Player 2').
 	aGame throw: 'Cancellation Card' from: 'Player 2' to: (Target ship: 'Player 1' whoPlayed: 'Mercenary Card').
@@ -1978,7 +2165,7 @@ GameTest >> testC32WhenAShipUsesRedoCardAfterAMercenaryCardAndTwoShipsHelpInBatt
 		         gamePlayedBy: shipNames
 		         on: aBoard
 		         toPlayFor: 2
-		         drawingFrom: aDeckOfCards.
+		         drawingFrom: (Deck withCards: aDeckOfCards).
 
 	aGame throw: 'Mercenary Card' from: 'Player 1' to: (Target ship: 'Player 2').
 	aGame throw: 'Redo Card' from: 'Player 1' to: (Target ship: 'Player 3').
@@ -1988,4 +2175,294 @@ GameTest >> testC32WhenAShipUsesRedoCardAfterAMercenaryCardAndTwoShipsHelpInBatt
 	aGame play.
 
 	self assert: (aGame shieldfOf: 'Player 4') equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD01WhenAShipLandsOnDrawCardSquareAndDrawsFromTheGameDeckThenValid [
+
+	| aGame aDeck dice squares aBoard |
+	dice := OrderedCollection new.
+	dice add: (LoadedDie withSetNumbers: #( 2 )).
+
+	squares := {
+		           EmptySquare new.
+		           EmptySquare new.
+		           DrawCardSquare new.
+		           EmptySquare new } asOrderedCollection.
+
+	aBoard := Board
+		          populatedOf: squares
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         SpeedCard new.
+			         AccelerationCard new }.
+
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame play.
+
+	self assert: aDeck numberOfRemainingCards equals: 0
+]
+
+{ #category : 'tests' }
+GameTest >> testD02WhenAnInstantCardIsUsedAndReturnsToTheDeckAsTheSameCardThenValid [
+
+	| aGame aDeck aBoard dice aCard |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 2 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          DrawCardSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aCard := RepeatCard new.
+	aDeck := Deck withCards: {
+			         aCard.
+			         SpeedCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Repeat Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: aDeck draw identicalTo: aCard
+]
+
+{ #category : 'tests' }
+GameTest >> testD03WhenAPermanentCardIsCancelledAndBothUsedCardsReturnToTheDeckThenValid [
+
+	| aGame aDeck aBoard dice permanentCard cancellationCard recycledCards |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 2 )).
+	aBoard := Board
+		          populatedBy: SquareGenerator withOnlyEmptySquares
+		          anAmountOf: 10
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	permanentCard := AccelerationCard new.
+	cancellationCard := CancellationCard new.
+	aDeck := Deck withCards: {
+			         permanentCard.
+			         cancellationCard }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame throw: 'Acceleration Card' from: 'Player 1'.
+	aGame
+		throw: 'Cancellation Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1' whoPlayed: 'Acceleration Card').
+	recycledCards := {
+		                 aDeck draw.
+		                 aDeck draw }.
+
+	self assert:
+		(recycledCards anySatisfy: [ :aCard | aCard == permanentCard ]).
+	self assert:
+		(recycledCards anySatisfy: [ :aCard | aCard == cancellationCard ])
+]
+
+{ #category : 'tests' }
+GameTest >> testD04WhenAShipLandsOnDrawCardSquareAndTheDeckHasNoAvailableOrDiscardedCardsThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 2 4 4 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          DrawCardSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         SpeedCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 5
+		         drawingFrom: aDeck.
+
+	aGame play.
+
+	self assert: (aGame cardsInHandOf: 'Player 1') size equals: 2
+]
+
+{ #category : 'tests' }
+GameTest >> testD05WhenTheDeckReceivesADiscardAfterAnUnavailableDrawAndTheShipCanDrawAgainThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 2 4 4 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          DrawCardSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         RepeatCard new.
+			         SpeedCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 5
+		         drawingFrom: aDeck.
+
+	aGame play.
+	aGame
+		throw: 'Repeat Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+	aGame play.
+
+	self
+		assert: (aGame cardsInHandOf: 'Player 1') asArray
+		equals: #( 'Speed Card' 'Repeat Card' )
+]
+
+{ #category : 'tests' }
+GameTest >> testD06WhenAPermanentCardIsActiveAndCannotBeDrawnFromTheDeckThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new.
+				          DrawCardSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         AccelerationCard new.
+			         SpeedCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame throw: 'Acceleration Card' from: 'Player 1'.
+	aGame play.
+
+	self
+		assert: (aGame cardsInHandOf: 'Player 1') asArray
+		equals: #( 'Speed Card' )
+]
+
+{ #category : 'tests' }
+GameTest >> testD07WhenRedoRepeatsAPermanentEffectAndItsCancellationDoesNotIncreaseTheDeckCardCountThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedBy: SquareGenerator withOnlyEmptySquares
+		          anAmountOf: 10
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         AccelerationCard new.
+			         RedoCard new.
+			         CancellationCard new.
+			         CancellationCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame throw: 'Acceleration Card' from: 'Player 1'.
+	aGame throw: 'Redo Card' from: 'Player 1'.
+	aGame
+		throw: 'Cancellation Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 1' whoPlayed: 'Acceleration Card').
+	aGame
+		throw: 'Cancellation Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 1' whoPlayed: 'Acceleration Card').
+	4 timesRepeat: [ aDeck draw ].
+
+	self deny: aDeck canDraw
+]
+
+{ #category : 'tests' }
+GameTest >> testD08WhenRedoRepeatsAnInstantEffectAndOnlyThePlayedCardsReturnToTheDeckThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedBy: SquareGenerator withOnlyEmptySquares
+		          anAmountOf: 10
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         RepeatCard new.
+			         RedoCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Repeat Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame
+		throw: 'Redo Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	2 timesRepeat: [ aDeck draw ].
+
+	self deny: aDeck canDraw
+]
+
+{ #category : 'tests' }
+GameTest >> testD09WhenAGameIsCreatedWithADeckTooSmallForTheInitialDealThenFails [
+
+	| aBoard dice aDeck |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedBy: SquareGenerator withOnlyEmptySquares
+		          anAmountOf: 10
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         SpeedCard new.
+			         SpeedCard new.
+			         SpeedCard new }.
+
+	self
+		should: [
+			Game
+				gamePlayedBy: #( 'Player 1' 'Player 2' )
+				on: aBoard
+				toPlayFor: 3
+				drawingFrom: aDeck ]
+		raise: Error
+		withMessageText:
+		'The deck does not have enough cards for the game to start (At least two cards per ship are required)'
 ]

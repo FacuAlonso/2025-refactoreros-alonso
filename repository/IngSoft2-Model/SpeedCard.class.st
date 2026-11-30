@@ -3,7 +3,7 @@ A permanent card that increases the total die roll of a selected ship by 1 (affe
 "
 Class {
 	#name : 'SpeedCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner',
 		'target'
@@ -12,12 +12,6 @@ Class {
 	#package : 'IngSoft2-Model',
 	#tag : 'Card-Permanent'
 }
-
-{ #category : 'instance creation' }
-SpeedCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip
-]
 
 { #category : 'instance creation' }
 SpeedCard class >> withoutOwner [

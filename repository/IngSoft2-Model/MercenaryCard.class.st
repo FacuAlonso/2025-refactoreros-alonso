@@ -3,7 +3,7 @@ A permanent card that allows the ship to hire a mercenary ship as an ally
 "
 Class {
 	#name : 'MercenaryCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner',
 		'target'
@@ -12,12 +12,6 @@ Class {
 	#package : 'IngSoft2-Model',
 	#tag : 'Card-Permanent'
 }
-
-{ #category : 'instance creation' }
-MercenaryCard class >> ownedBy: aShip targetedTo: aTargetShip [
-
-	^ self new initializeOwnedBy: aShip targetedTo: aTargetShip
-]
 
 { #category : 'instance creation' }
 MercenaryCard class >> withoutOwner [

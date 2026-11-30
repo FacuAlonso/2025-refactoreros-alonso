@@ -3,7 +3,7 @@ A permanent card that increases the total die roll of all ships by 1 (affects th
 "
 Class {
 	#name : 'AccelerationCard',
-	#superclass : 'Object',
+	#superclass : 'Card',
 	#instVars : [
 		'owner'
 	],
@@ -11,12 +11,6 @@ Class {
 	#package : 'IngSoft2-Model',
 	#tag : 'Card-Permanent'
 }
-
-{ #category : 'instance creation' }
-AccelerationCard class >> ownedBy: aShip [
-
-	^ self new initializeOwnedBy: aShip
-]
 
 { #category : 'instance creation' }
 AccelerationCard class >> withoutOwner [

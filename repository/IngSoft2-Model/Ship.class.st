@@ -144,6 +144,12 @@ Ship >> rechargeShields [
 	shields := maxShields
 ]
 
+{ #category : 'actions' }
+Ship >> removeCard: aCard [
+
+	cardsInHand remove: aCard
+]
+
 { #category : 'accessing' }
 Ship >> shields [
 
@@ -155,11 +161,9 @@ Ship >> throw: aCardName whenTurnOf: aShip [
 
 	| aCard |
 	aCard := self findCardInHandNamed: aCardName.
-	self checkCanPlay: aCard whenTurnOf: aShip .
+	self checkCanPlay: aCard whenTurnOf: aShip.
 
-	cardsInHand remove: aCard.
-
-	^ aCard class ownedBy: self
+	^ aCard initializeOwnedBy: self
 ]
 
 { #category : 'actions' }
@@ -169,7 +173,5 @@ Ship >> throw: aCardName whenTurnOf: aShip to: aTargetShip [
 	aCard := self findCardInHandNamed: aCardName.
 	self checkCanPlay: aCard whenTurnOf: aShip.
 
-	cardsInHand remove: aCard.
-
-	^ aCard class ownedBy: self targetedTo: aTargetShip
+	^ aCard initializeOwnedBy: self targetedTo: aTargetShip
 ]
