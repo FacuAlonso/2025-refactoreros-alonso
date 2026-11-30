@@ -2466,3 +2466,356 @@ GameTest >> testD09WhenAGameIsCreatedWithADeckTooSmallForTheInitialDealThenFails
 		withMessageText:
 		'The deck does not have enough cards for the game to start (At least two cards per ship are required)'
 ]
+
+{ #category : 'tests' }
+GameTest >> testD10WhenAShipPlaysDefendCardAndGetsAnotherShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD11WhenAShipPlaysDefendCardOnAnotherShipAndTheTargetGetsAnotherShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 2').
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD12WhenAShipWithTwoShieldsPlaysDefendCardAndRecoversItsThirdShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          HyperSpaceJumpSquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame play.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 3
+]
+
+{ #category : 'tests' }
+GameTest >> testD13WhenADamagedShipPlaysDefendCardAndCanRechargeToFourShieldsThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          HyperSpaceJumpSquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame play.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	aGame skip.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD14WhenAShipPlaysDefendCardOnADamagedShipAndTheTargetGetsAnotherShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          AtomicBombSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame play.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 2').
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 3
+]
+
+{ #category : 'tests' }
+GameTest >> testD15WhenDefendCardIsPlayedOnAnotherDamagedShipAndItCanRechargeToFourShieldsThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          AtomicBombSquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new.
+			         DummyCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+	aGame play.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 2').
+
+	aGame skip.
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD16WhenAShipRechargesAfterPlayingDefendCardAndRecoversFourShieldsThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #( 1 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          HyperSpaceJumpSquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 3
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+	aGame play.
+	aGame skip.
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD17WhenAShipPlaysDefendCardOutsideItsTurnAndTheTargetGetsAnotherShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DummyCard new.
+			         DummyCard new.
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 1').
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 4
+]
+
+{ #category : 'tests' }
+GameTest >> testD18WhenAShipWithoutShieldsPlaysDefendCardAndGetsOneShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with:
+		        (LoadedDie withSetNumbers: #( 1 2 2 )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          HyperSpaceJumpSquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 5
+		         drawingFrom: aDeck.
+	3 timesRepeat: [ aGame play ].
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: (aGame shieldfOf: 'Player 1') equals: 1
+]
+
+{ #category : 'tests' }
+GameTest >> testD19WhenDefendCardIsUsedAndReturnsToTheDeckAsTheSameCardThenValid [
+
+	| aGame aDeck aBoard dice aCard |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aCard := DefendCard new.
+	aDeck := Deck withCards: {
+			         aCard.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	self assert: aDeck draw identicalTo: aCard
+]
+
+{ #category : 'tests' }
+GameTest >> testD20WhenRedoRepeatsDefendCardAndTheTargetGetsAnotherShieldThenValid [
+
+	| aGame aDeck aBoard dice |
+	dice := OrderedCollection with: (LoadedDie withSetNumbers: #(  )).
+	aBoard := Board
+		          populatedOf: {
+				          EmptySquare new.
+				          EmptySquare new } asOrderedCollection
+		          withTotalDistanceOf: (Parsec amount: 50)
+		          toBePlayedOnRolling: dice.
+	aDeck := Deck withCards: {
+			         DefendCard new.
+			         DummyCard new.
+			         RedoCard new.
+			         DummyCard new }.
+	aGame := Game
+		         gamePlayedBy: #( 'Player 1' 'Player 2' )
+		         on: aBoard
+		         toPlayFor: 2
+		         drawingFrom: aDeck.
+	aGame
+		throw: 'Defend Card'
+		from: 'Player 1'
+		to: (Target ship: 'Player 1').
+
+	aGame
+		throw: 'Redo Card'
+		from: 'Player 2'
+		to: (Target ship: 'Player 2').
+
+	self assert: (aGame shieldfOf: 'Player 2') equals: 4
+]

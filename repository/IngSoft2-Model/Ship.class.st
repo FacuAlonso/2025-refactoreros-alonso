@@ -145,6 +145,13 @@ Ship >> rechargeShields [
 ]
 
 { #category : 'actions' }
+Ship >> reinforceWithAShield [
+
+	maxShields := maxShields + 1.
+	shields := shields + 1
+]
+
+{ #category : 'actions' }
 Ship >> removeCard: aCard [
 
 	cardsInHand remove: aCard

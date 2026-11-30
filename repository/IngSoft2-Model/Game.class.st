@@ -241,6 +241,14 @@ Game >> rankingOf: aShipName [
 ]
 
 { #category : 'actions' }
+Game >> reinforceShipWithAShield: aShipName [
+
+	| aShip |
+	aShip := self searchShipByName: aShipName.
+	aShip reinforceWithAShield
+]
+
+{ #category : 'actions' }
 Game >> searchShipByName: queriedShipName [
 
 	^ ships detect: [ :aShip | aShip playerName = queriedShipName ]
