@@ -101,6 +101,6 @@ Deck >> initializeWithNoCards [
 { #category : 'actions' }
 Deck >> recycleDiscardedCards [
 
-	cards addAll: discardedCards.
+	cards addAll: discardedCards shuffled.
 	discardedCards removeAll
 ]

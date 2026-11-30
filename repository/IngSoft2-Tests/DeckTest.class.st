@@ -271,3 +271,28 @@ DeckTest >> testD18WhenTheSameCardIsDiscardedTwiceIntoADeckThenFails [
 		raise: Error
 		withMessageText: 'The card is already in the deck'.
 ]
+
+{ #category : 'tests' }
+DeckTest >> testD19WhenADeckRecyclesDiscardedCardsAndShufflesThemThenValid [
+
+	| orderChanged amountOfCards numberOfShuffles |
+	orderChanged := false.
+	amountOfCards := 10.
+	numberOfShuffles := 100.
+
+	numberOfShuffles timesRepeat: [
+		| aDeck initialCards recycledCards |
+		initialCards := (1 to: amountOfCards) collect: [ :index |
+			                SpeedCard new ].
+
+		aDeck := Deck withCards: initialCards.
+		amountOfCards timesRepeat: [ aDeck discard: aDeck draw ].
+		recycledCards := (1 to: amountOfCards) collect: [ :index |
+			                 aDeck draw ].
+		orderChanged := orderChanged or: [
+			                (1 to: amountOfCards) anySatisfy: [ :index |
+				                (initialCards at: index)
+				                ~~ (recycledCards at: index) ] ] ].
+
+	self assert: orderChanged
+]
