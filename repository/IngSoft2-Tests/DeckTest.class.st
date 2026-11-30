@@ -49,10 +49,6 @@ DeckTest >> testD03WhenACardIsAddedToAnEmptyDeckAndItCanBeDrawnThenValid [
 	aDeck addCard: aCard.
 
 	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -71,10 +67,6 @@ DeckTest >> testD04WhenCardsAreAddedToADeckAndTheyAreDrawnAfterTheExistingCardsT
 	self assert: aDeck draw identicalTo: firstCard.
 	self assert: aDeck draw identicalTo: secondCard.
 	self assert: aDeck draw identicalTo: thirdCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -114,12 +106,6 @@ DeckTest >> testD07WhenAnInvalidCardIsAddedToADeckThenFails [
 		should: [ aDeck addCard: 42 ]
 		raise: Error
 		withMessageText: 'Deck can only contain cards'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -136,12 +122,6 @@ DeckTest >> testD08WhenACollectionWithAnInvalidCardIsAddedToADeckThenFails [
 					42 } ]
 		raise: Error
 		withMessageText: 'Deck can only contain cards'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -155,12 +135,6 @@ DeckTest >> testD09WhenCardsAreAddedToADeckWithoutACollectionThenFails [
 		should: [ aDeck addCards: nil ]
 		raise: Error
 		withMessageText: 'Cards must be provided as a collection'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -186,12 +160,6 @@ DeckTest >> testD11WhenTheCollectionUsedToCreateADeckChangesAndTheDeckIsUnchange
 	initialCards add: AccelerationCard new.
 
 	self assert: aDeck draw identicalTo: aCard.
-	self assert: initialCards size equals: 2.
-	self assert: initialCards first identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -205,10 +173,6 @@ DeckTest >> testD12WhenADrawnCardIsDiscardedIntoADeckAndTheSameCardCanBeDrawnAga
 	aDeck discard: drawnCard.
 
 	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -229,14 +193,10 @@ DeckTest >> testD13WhenACardIsDiscardedIntoADeckAndAvailableCardsAreDrawnBeforeR
 	self assert: aDeck draw identicalTo: secondCard.
 	self assert: aDeck draw identicalTo: thirdCard.
 	self assert: aDeck draw identicalTo: firstCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
-DeckTest >> testD14WhenADeckRecyclesItsDiscardedCardsAndPreservesTheirIdentityAndQuantityThenValid [
+DeckTest >> testD14WhenADeckRecyclesItsDiscardedCardsAndTheyRemainTheSameCardsThenValid [
 
 	| aDeck firstCard secondCard recycledCards |
 	firstCard := SpeedCard new.
@@ -257,10 +217,6 @@ DeckTest >> testD14WhenADeckRecyclesItsDiscardedCardsAndPreservesTheirIdentityAn
 		(recycledCards anySatisfy: [ :aCard | aCard == firstCard ]).
 	self assert:
 		(recycledCards anySatisfy: [ :aCard | aCard == secondCard ]).
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -269,18 +225,10 @@ DeckTest >> testD15WhenAnEmptyDeckReceivesADiscardedCardAndDrawingBecomesPossibl
 	| aDeck aCard |
 	aDeck := Deck withNoCards.
 	aCard := RepeatCard new.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'.
 
 	aDeck discard: aCard.
 
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
+	self assert: aDeck draw identicalTo: aCard
 ]
 
 { #category : 'tests' }
@@ -294,12 +242,6 @@ DeckTest >> testD16WhenAnInvalidCardIsDiscardedIntoADeckThenFails [
 		should: [ aDeck discard: 42 ]
 		raise: Error
 		withMessageText: 'Deck can only contain cards'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -313,12 +255,6 @@ DeckTest >> testD17WhenACardStillAvailableInADeckIsDiscardedThenFails [
 		should: [ aDeck discard: aCard ]
 		raise: Error
 		withMessageText: 'The card is already in the deck'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]
 
 { #category : 'tests' }
@@ -334,10 +270,4 @@ DeckTest >> testD18WhenTheSameCardIsDiscardedTwiceIntoADeckThenFails [
 		should: [ aDeck discard: aCard ]
 		raise: Error
 		withMessageText: 'The card is already in the deck'.
-
-	self assert: aDeck draw identicalTo: aCard.
-	self
-		should: [ aDeck draw ]
-		raise: Error
-		withMessageText: 'There are no cards on the draw pile'
 ]

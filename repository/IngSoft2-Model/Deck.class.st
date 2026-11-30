@@ -42,9 +42,18 @@ Deck >> addCards: aCollectionOfCards [
 { #category : 'validation' }
 Deck >> checkValidCard: aCard [
 
-	(#( name isPermanent playIn:alongWith:targetedAt: ) allSatisfy: [
-		 :selector | aCard respondsTo: selector ]) ifFalse: [
-		Error signal: 'Deck can only contain cards' ]
+	| cardClasses|
+	
+	cardClasses := { 
+		SpeedCard.
+		MercenaryCard.
+		AccelerationCard.
+		CancellationCard.
+		RedoCard.
+		RepeatCard. }.
+		
+	(cardClasses includes: aCard class) ifFalse: [ 
+		Error signal: 'Deck can only contain cards']
 ]
 
 { #category : 'validation' }
