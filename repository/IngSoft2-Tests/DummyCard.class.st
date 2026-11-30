@@ -1,3 +1,6 @@
+"
+Carta de prueba usada para completar el reparto inicial en tests que no ejercitan efectos de cartas. A diferencia de NullCard, no representa ausencia de carta.
+"
 Class {
 	#name : 'DummyCard',
 	#superclass : 'Card',
